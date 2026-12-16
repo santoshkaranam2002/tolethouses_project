@@ -25,9 +25,24 @@ export function waLink(phone: string, text: string): string {
   return `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 }
 
-/** 0.4 -> "400 m" · 3.24 -> "3.2 km" · 18 -> "18 km" */
-export function kmLabel(d: number | null | undefined): string {
-  if (d === null || d === undefined) return '';
-  if (d < 1) return Math.max(50, Math.round(d * 1000 / 50) * 50) + ' m';
-  return (d < 10 ? +d.toFixed(1) : Math.round(d)) + ' km';
+/** Which colour chip a status gets (matches the .st.ok / .warn / .bad / .info / .vio classes). */
+export function statusTone(status: string): 'ok' | 'warn' | 'bad' | 'info' | 'vio' | '' {
+  switch (status) {
+    case 'Available': case 'Approved': case 'Accepted': case 'Completed': case 'Confirmed': case 'live': return 'ok';
+    case 'Pending': case 'Pending Review': case 'On Hold': case 'Requested': case 'Contacted': return 'warn';
+    case 'New': case 'Scheduled': case 'Visit Scheduled': case 'Booked': return 'info';
+    case 'Rented': case 'Negotiating': return 'vio';
+    case 'Rejected': case 'Cancelled': case 'No Show': case 'Withdrawn': case 'Unavailable': case 'Expired': case 'Closed': return 'bad';
+    default: return '';
+  }
+}
+
+/** "2031-02-03 10:30" -> "3 Feb 2031, 10:30"  (date-only values work too). */
+export function niceWhen(v: string): string {
+  if (!v) return '—';
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/.exec(v);
+  if (!m) return v;
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  const day = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  return m[4] ? `${day}, ${m[4]}:${m[5]}` : day;
 }

@@ -1,0 +1,94 @@
+  <section class="top">
+    <div class="wrap">
+      <span class="eyebrow">Search</span>
+      <h1 class="display">{{heading()}}</h1>
+      <p class="sub">@if (data()) { <b>{{data()!.total}}</b> {{data()!.total === 1 ? 'home' : 'homes'}} match your search } @else { Looking for homes… }</p>
+    </div>
+  </section>
+
+  <div class="bar" [class.stuck]="true">
+    <div class="wrap">
+      <div class="r1">
+        <label class="q"><ec-icon name="search" [size]="20"/>
+          <input type="search" placeholder="Search by area, street or keyword" [ngModel]="qText()" (ngModelChange)="onQ($event)" aria-label="Search homes"/>
+          @if (qText()) { <button type="button" (click)="onQ(''); set({q: null})" aria-label="Clear search"><ec-icon name="close" [size]="16"/></button> }
+        </label>
+        <button class="btn ghost nbtn" [class.on]="isNear()" (click)="nearby()" [disabled]="locating()" [attr.aria-pressed]="isNear()"><ec-icon name="locate" [size]="18"/> <span>{{locating() ? 'Finding you…' : 'Nearby'}}</span></button>
+        @if (isNear()) {
+          <select class="select sortsel" [ngModel]="f().radius || '10'" (ngModelChange)="set({radius: $event})" aria-label="Distance">
+            @for (r of radii; track r.v) { <option [value]="r.v">Within {{r.l}}</option> }
+          </select>
+        }
+        <button class="btn ghost fbtn" (click)="sheet.set(true)"><ec-icon name="filter" [size]="18"/> Filters @if (activeCount()) { <i>{{activeCount()}}</i> }</button>
+        <select class="select sortsel" [ngModel]="f().sort || ''" (ngModelChange)="set({sort: $event})" aria-label="Sort homes">
+          @for (s of sorts; track s.id) { <option [value]="s.id">{{s.label}}</option> }
+        </select>
+      </div>
+      <div class="cats" role="tablist" aria-label="Property type">
+        <button role="tab" [class.on]="!f().category" (click)="set({category: null})"><ec-icon name="grid" [size]="17"/> All types</button>
+        @for (c of meta.categories(); track c.key) {
+          <button role="tab" [class.on]="f().category === c.key" (click)="set({category: c.key})"><ec-icon [name]="icons[c.key]" [size]="17"/> {{c.short}} <small>{{c.count}}</small></button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- filter panel: inline row on desktop, bottom sheet on mobile -->
+  <div class="scrim" [class.open]="sheet()" (click)="sheet.set(false)"></div>
+  <aside class="panel" [class.open]="sheet()" aria-label="Filters">
+    <div class="ph"><h3>Filters</h3><button class="icon-btn" (click)="sheet.set(false)" aria-label="Close filters"><ec-icon name="close" [size]="22"/></button></div>
+    <div class="grid">
+      <label class="field"><span>City</span>
+        <select class="select" [ngModel]="f().city || ''" (ngModelChange)="set({city: $event, area: null})"><option value="">All cities</option>@for (c of meta.cities(); track c.id) { <option [value]="c.name">{{c.name}}</option> }</select></label>
+      <label class="field"><span>Locality</span>
+        <select class="select" [ngModel]="f().area || ''" (ngModelChange)="set({area: $event})"><option value="">Any locality</option>@for (a of areaOptions(); track a) { <option [value]="a">{{a}}</option> }</select></label>
+      <label class="field"><span>Monthly budget</span>
+        <select class="select" [ngModel]="budget()" (ngModelChange)="setBudget($event)">@for (b of budgets; track b.id) { <option [value]="b.id">{{b.label}}</option> }</select></label>
+      <label class="field"><span>Furnishing</span>
+        <select class="select" [ngModel]="f().furnishing || ''" (ngModelChange)="set({furnishing: $event})"><option value="">Any</option>@for (x of meta.furnishing(); track x) { <option [value]="x">{{x}}</option> }</select></label>
+      <div class="field wide"><span>Bedrooms</span>
+        <div class="seg">@for (b of bedOpts; track b.v) { <button type="button" [class.on]="(f().beds || '') === b.v" (click)="set({beds: b.v})">{{b.l}}</button> }</div></div>
+    </div>
+    <div class="pf"><button class="btn ghost" (click)="clearAll()">Clear all</button><button class="btn ember" (click)="sheet.set(false)">Show {{data()?.total ?? ''}} homes</button></div>
+  </aside>
+
+  <div class="wrap res">
+    @if (!chips().length && !f().category && recent.list().length) {
+      <div class="recent" aria-label="Recent searches">
+        <span class="rl"><ec-icon name="clock" [size]="15"/> Recent searches</span>
+        @for (r of recent.list(); track r.label; let i = $index) {
+          <span class="rc"><button type="button" (click)="openRecent(r)">{{r.label}}</button><button type="button" class="x" (click)="recent.remove(i)" [attr.aria-label]="'Remove ' + r.label"><ec-icon name="close" [size]="12"/></button></span>
+        }
+        <button class="clear" (click)="recent.clear()">Clear</button>
+      </div>
+    }
+    @if (chips().length) {
+      <div class="chips" aria-label="Active filters">
+        @for (c of chips(); track c.key) { <button class="chip" (click)="c.clear()">{{c.label}} <ec-icon name="close" [size]="13"/></button> }
+        <button class="clear" (click)="clearAll()">Clear all</button>
+      </div>
+    }
+
+    @if (error()) {
+      <div class="state"><ec-icon name="alert" [size]="34"/><h3>Couldn’t load homes</h3><p>{{error()}}</p><button class="btn" (click)="refetch()">Try again</button></div>
+    } @else if (!data()) {
+      <div class="gridc">@for (i of skels; track i) { <ec-card-skeleton /> }</div>
+    } @else if (!data()!.items.length) {
+      <div class="state"><ec-icon name="search" [size]="34"/><h3>{{isNear() ? 'No homes near you yet' : 'No homes match these filters'}}</h3><p>{{isNear() ? 'Try a wider distance, or clear Nearby to see all homes.' : 'Try a wider budget, a different locality, or clear a filter or two.'}}</p><button class="btn ember" (click)="clearAll()">Clear all filters</button></div>
+    } @else {
+      <div class="gridc" [class.busy]="busy()">
+        @for (p of data()!.items; track p.id; let i = $index) { <div class="cell" [style.--i]="i"><ec-card [p]="p"/></div> }
+      </div>
+      @if (data()!.pages > 1) {
+        <nav class="pager" aria-label="Pagination">
+          <button class="pg arrow" [disabled]="data()!.page <= 1" (click)="goPage(data()!.page - 1)" aria-label="Previous page"><ec-icon name="chevL" [size]="18"/></button>
+          @for (n of pageList(); track $index) {
+            @if (n === 0) { <span class="dots">…</span> } @else { <button class="pg" [class.on]="n === data()!.page" (click)="goPage(n)" [attr.aria-current]="n === data()!.page ? 'page' : null">{{n}}</button> }
+          }
+          <button class="pg arrow" [disabled]="data()!.page >= data()!.pages" (click)="goPage(data()!.page + 1)" aria-label="Next page"><ec-icon name="chevR" [size]="18"/></button>
+        </nav>
+        <p class="range">Showing {{(data()!.page - 1) * data()!.pageSize + 1}}–{{min(data()!.page * data()!.pageSize, data()!.total)}} of {{data()!.total}}</p>
+      }
+    }
+  </div>
+  

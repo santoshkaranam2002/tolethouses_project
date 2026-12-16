@@ -1,0 +1,52 @@
+<div class="ph"><div><h1>Properties</h1><p>{{data() ? data()!.total : '…'}} listing{{data()?.total === 1 ? '' : 's'}} · review agents’ submissions, edit, feature or change availability.</p></div>
+  <button class="btn ember" (click)="openForm(null)"><ec-icon name="plus" [size]="18"/> Add property</button></div>
+
+<div class="tools">
+  <div class="pills" role="tablist">
+    @for (t of tabs; track t.key) { <button role="tab" [class.on]="view() === t.key" (click)="pick(t.key)">{{t.label}} <small>{{n(t.key)}}</small></button> }
+  </div>
+</div>
+<div class="tools">
+  <input class="input grow" type="search" placeholder="Search title, area or city…" [ngModel]="q()" (ngModelChange)="q.set($event); q$.next($event)" aria-label="Search properties"/>
+  <select class="select" [ngModel]="agent()" (ngModelChange)="agent.set($event); reload(1)" aria-label="Filter by agent"><option value="">All agents</option>@for (a of agents(); track a.id) { <option [value]="a.id">{{a.name}}</option> }</select>
+  <select class="select" [ngModel]="cat()" (ngModelChange)="cat.set($event); reload(1)" aria-label="Filter by type"><option value="">All types</option>@for (c of meta.categories(); track c.key) { <option [value]="c.key">{{c.label}}</option> }</select>
+  <select class="select" [ngModel]="status()" (ngModelChange)="status.set($event); reload(1)" aria-label="Filter by status"><option value="">Any status</option>@for (s of meta.statuses(); track s) { <option [value]="s">{{s}}</option> }</select>
+</div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="reload()">Retry</button></div> }
+  @if (!data() && !error()) { <div class="skrows">@for (i of [1,2,3,4,5]; track i) { <div class="skel"></div> }</div> }
+  @else if (data() && !data()!.items.length) { <div class="empty"><ec-icon name="home" [size]="34"/><h3>No properties found</h3><p>Try different filters, or add your first listing.</p></div> }
+  @else if (data()) {
+    <div class="scroll"><table class="tbl rt">
+      <thead><tr><th>Property</th><th>Agent</th><th>Type</th><th>Rent</th><th>Location</th><th>Status</th><th>Featured</th><th></th></tr></thead>
+      <tbody>
+        @for (p of data()!.items; track p.id) {
+          <tr [class.busy]="busyId() === p.id">
+            <td><div class="pc"><a class="thumb" [routerLink]="['/homes', p.id]"><ec-img [src]="p.images[0]" [seed]="p.id" label="" [alt]="p.title"/></a><div><b>{{p.title}}</b><small>{{p.beds}} bed · {{p.baths}} bath · {{p.area}} sq ft</small></div></div></td>
+            <td data-l="Agent">{{p.agentName}}</td>
+            <td data-l="Type">{{p.categoryLabel}}</td>
+            <td data-l="Rent"><b>{{money(p.price)}}</b></td>
+            <td data-l="Location">{{p.location ? p.location + ', ' : ''}}{{p.city}}</td>
+            <td data-l="Status"><span class="st {{tone(shown(p))}}">{{shown(p)}}</span>@if (p.approvalStatus === 'Pending') { <button class="rv" (click)="reviewing.set(p)">Review</button> }</td>
+            <td data-l="Featured"><button class="ibtn" [class.on]="p.featured" (click)="toggleFeatured(p)" [attr.aria-label]="p.featured ? 'Unfeature' : 'Feature'"><ec-icon name="star" [size]="20" [fill]="p.featured"/></button></td>
+            <td class="acts">
+              <button class="ibtn" (click)="reviewing.set(p)" aria-label="View and review details" title="View / review"><ec-icon name="eye" [size]="18"/></button>
+              <button class="ibtn" (click)="openForm(p)" aria-label="Edit" title="Edit"><ec-icon name="edit" [size]="18"/></button>
+              @if (p.approvalStatus === 'Approved') { <button class="ibtn" (click)="availFor.set(p)" aria-label="Change availability" title="Change availability"><ec-icon name="key" [size]="18"/></button> }
+              <button class="ibtn del" (click)="remove(p)" aria-label="Delete" title="Delete"><ec-icon name="trash" [size]="18"/></button>
+            </td>
+          </tr>
+        }
+      </tbody></table></div>
+    @if (data()!.pages > 1) {
+      <div class="pgr"><button [disabled]="data()!.page <= 1" (click)="reload(data()!.page - 1)" aria-label="Previous"><ec-icon name="chevL" [size]="16"/></button>
+        @for (n of pages(); track n) { <button [class.on]="n === data()!.page" (click)="reload(n)">{{n}}</button> }
+        <button [disabled]="data()!.page >= data()!.pages" (click)="reload(data()!.page + 1)" aria-label="Next"><ec-icon name="chevR" [size]="16"/></button></div>
+    }
+  }
+</section>
+
+@if (form() !== undefined) { <ec-property-form [property]="form()!" (close)="form.set(undefined)" (saved)="onSaved()"/> }
+@if (reviewing(); as p) { <ec-property-review [property]="p" (close)="reviewing.set(null)" (done)="onDone()"/> }
+@if (availFor(); as p) { <ec-availability-dialog [property]="p" (close)="availFor.set(null)" (saved)="onDone()"/> }

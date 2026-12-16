@@ -13,6 +13,7 @@ export class MetaService {
   readonly categories = computed(() => this.meta()?.categories ?? []);
   readonly cities = computed(() => this.meta()?.cities ?? []);
   readonly amenities = computed(() => this.meta()?.amenities ?? []);
+  readonly statuses = computed(() => this.meta()?.statuses ?? ['Available', 'On Hold', 'Booked', 'Rented', 'Unavailable', 'Withdrawn']);
   readonly furnishing = computed(() => this.meta()?.furnishing ?? ['Unfurnished', 'Semi-Furnished', 'Fully Furnished']);
 
   load(force = false) {

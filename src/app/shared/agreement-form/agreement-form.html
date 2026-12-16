@@ -1,0 +1,49 @@
+<div class="scrim" (click)="close.emit()"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="Rental agreement">
+  <header><div><h2>{{resubmit() ? 'Fix & resubmit agreement' : 'Prepare rental agreement'}}</h2><p>{{booking().name}} · {{booking().propertyTitle}}</p></div>
+    <button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+
+  <form (ngSubmit)="save()" novalidate>
+    <div class="body">
+      @if (agreement()?.rejectionReason) { <div class="callout bad"><ec-icon name="alert" [size]="20"/><div><b>The admin asked for changes:</b> {{agreement()!.rejectionReason}}</div></div> }
+      @else { <div class="callout info"><ec-icon name="file" [size]="20"/><div>Agree the terms with the customer, sign the agreement, then upload the <b>signed PDF</b>. The admin checks it before it is sent to the customer.</div></div> }
+
+      <div class="grid">
+        <label class="field"><span>Monthly rent (₹) *</span><input class="input" name="rent" type="number" min="1" [(ngModel)]="f.rent"/></label>
+        <label class="field"><span>Advance / deposit (₹) *</span><input class="input" name="advance" type="number" min="0" [(ngModel)]="f.advance"/></label>
+        <label class="field"><span>Duration (months) *</span><input class="input" name="months" type="number" min="1" max="120" [(ngModel)]="f.durationMonths"/></label>
+        <label class="field"><span>Rental starts on *</span><input class="input" name="start" type="date" [(ngModel)]="f.startDate"/></label>
+        <label class="field"><span>Monthly maintenance (₹) <em>(0 = none)</em></span><input class="input" name="maint" type="number" min="0" [(ngModel)]="f.maintenance"/></label>
+        <label class="field"><span>Notice period (days)</span><input class="input" name="notice" type="number" min="0" max="365" [(ngModel)]="f.noticeDays"/></label>
+      </div>
+      <label class="field"><span>Customer e-mail <em>(optional — to e-mail the approved copy)</em></span><input class="input" name="email" type="email" [(ngModel)]="f.customerEmail" placeholder="customer@example.com" autocomplete="off"/></label>
+      <label class="field"><span>Other terms <em>(optional)</em></span><textarea class="textarea" rows="3" name="terms" maxlength="2000" [(ngModel)]="f.termsNote" placeholder="e.g. No pets. Rent due by the 5th of every month."></textarea></label>
+
+      <div class="field"><span>Signed agreement *</span>
+        <div class="drop" [class.over]="dragging()" (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+          @if (file(); as p) {
+            <ec-icon name="file" [size]="26"/><b>{{p.name}}</b><small>{{size(p)}}</small>
+          } @else if (photos().length) {
+            <div class="thumbs">@for (p of photos(); track p.url; let i = $index) {
+              <div class="th"><img [src]="p.url" [alt]="'Page ' + (i + 1)"/><button type="button" (click)="removePhoto(i)" [attr.aria-label]="'Remove page ' + (i + 1)"><ec-icon name="close" [size]="14"/></button><i>{{i + 1}}</i></div>
+            }</div>
+            <small>{{photos().length}} page{{photos().length === 1 ? '' : 's'}} · they become one PDF</small>
+          } @else {
+            <ec-icon name="upload" [size]="26"/><b>Add the signed agreement</b><small>Take a photo of each page, choose photos, or upload a PDF (up to {{mb}} MB)</small>
+          }
+          @if (compressing()) { <small><span class="spin dark"></span> Preparing photo…</small> }
+        </div>
+        <div class="pick">
+          <label class="btn ghost sm"><ec-icon name="camera" [size]="16"/> Take photo<input type="file" accept="image/*" capture="environment" hidden #cam (change)="pickPhotos(cam.files, cam)"/></label>
+          <label class="btn ghost sm"><ec-icon name="image" [size]="16"/> Choose photos<input type="file" accept="image/*" multiple hidden #gal (change)="pickPhotos(gal.files, gal)"/></label>
+          <label class="btn ghost sm"><ec-icon name="file" [size]="16"/> Upload PDF<input type="file" accept="application/pdf,.pdf" hidden #pdf (change)="pickPdf(pdf.files); pdf.value = ''"/></label>
+        </div>
+        @if (resubmit() && !hasFile()) { <small class="hint">Add the corrected agreement to send it back for approval.</small> }
+      </div>
+
+      @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+    </div>
+    <footer><button type="button" class="btn ghost" (click)="close.emit()">Cancel</button>
+      <button class="btn ember" type="submit" [disabled]="saving()">@if (saving()) { <span class="spin"></span> Uploading… } @else { {{resubmit() ? 'Resubmit for approval' : 'Send for admin approval'}} }</button></footer>
+  </form>
+</aside>

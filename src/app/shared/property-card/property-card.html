@@ -1,0 +1,33 @@
+  <a class="card" [routerLink]="['/homes', p().id]" [class.rented]="p().status === 'Rented'"
+     (mouseenter)="startCycle()" (mouseleave)="stopCycle()" (focus)="startCycle()" (blur)="stopCycle()">
+    <div class="media">
+      <div class="slides">
+        @for (img of imgs(); track $index) {
+          <ec-img class="s" [class.on]="$index === idx()" [src]="img" [seed]="p().id" [label]="p().categoryLabel" [alt]="p().title + ' — photo ' + ($index + 1)"/>
+        } @empty {
+          <ec-img class="s on" [src]="''" [seed]="p().id" [label]="p().categoryLabel" [alt]="p().title"/>
+        }
+      </div>
+      <span class="shade"></span>
+      <div class="top">
+        <span class="cat"><ec-icon [name]="icons[p().category]" [size]="14"/> {{p().categoryLabel}}</span>
+        <button class="heart" type="button" [class.on]="favs.has(p().id)" (click)="toggle($event)" [attr.aria-label]="favs.has(p().id) ? 'Remove from saved' : 'Save home'" [attr.aria-pressed]="favs.has(p().id)">
+          <ec-icon name="heart" [size]="19" [fill]="favs.has(p().id)"/>
+        </button>
+      </div>
+      @if (imgs().length > 1) { <div class="dots">@for (_ of imgs(); track $index) { <i [class.on]="$index === idx()"></i> }</div> }
+      @if (p().featured && p().status === 'Available') { <span class="flag">★ Featured</span> }
+      @if (p().status === 'Rented') { <span class="flag rent">Currently rented</span> }
+    </div>
+    <div class="body">
+      <div class="price"><b>{{money(p().price)}}</b><span>{{unit(p())}}</span></div>
+      <h3>{{p().title}}</h3>
+      <p class="loc"><ec-icon name="pin" [size]="15"/> {{p().location ? p().location + ', ' : ''}}{{p().city}}@if (p().distanceKm != null) { <b class="away">· {{p().distanceKm! < 1 ? 'under 1 km' : (p().distanceKm! | number:'1.0-1') + ' km'}} away</b> }</p>
+      <div class="facts">
+        @if (p().beds) { <span><ec-icon name="bed" [size]="16"/> {{p().beds}} Bed</span> }
+        @if (p().baths) { <span><ec-icon name="bath" [size]="16"/> {{p().baths}} Bath</span> }
+        @if (p().area) { <span><ec-icon name="area" [size]="16"/> {{p().area}} sq ft</span> }
+        <span class="go" aria-hidden="true"><ec-icon name="arrowUR" [size]="18"/></span>
+      </div>
+    </div>
+  </a>

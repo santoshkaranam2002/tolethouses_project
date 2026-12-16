@@ -1,0 +1,27 @@
+  <div class="ph"><div><h1>Good to see you, {{first()}}.</h1><p>Here’s how EstateCraft is doing today.</p></div>
+    <a routerLink="/admin/properties" [queryParams]="{add: 1}" class="btn ember"><ec-icon name="plus" [size]="18"/> Add property</a></div>
+
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+
+  <div class="stats">
+    @for (s of cards(); track s.l; let i = $index) {
+      <a class="stat" [routerLink]="s.to" [style.--i]="i"><span class="si {{s.c}}"><ec-icon [name]="s.i" [size]="22"/></span>
+        <b>@if (stats()) { <span [appCount]="s.v">{{s.v}}</span> } @else { <span class="skel sk"></span> }</b><small>{{s.l}}</small></a>
+    }
+  </div>
+
+  <div class="two">
+    <section class="panel">
+      <h3>Homes by type</h3>
+      @if (!stats()) { <div class="skrows">@for (i of [1,2,3,4,5]; track i) { <div class="skel"></div> }</div> }
+      @else { <div class="bars">@for (c of meta.categories(); track c.key) {
+        <div class="bar"><span class="bl"><ec-icon [name]="icons[c.key]" [size]="17"/> {{c.label}}</span><span class="bt"><i [style.width.%]="pct(c.key)"></i></span><b>{{by(c.key)}}</b></div>
+      }</div> }
+    </section>
+    <section class="panel">
+      <div class="sh"><h3>Latest enquiries</h3><a routerLink="/admin/enquiries" class="lnk">View all</a></div>
+      @if (!recent()) { <div class="skrows">@for (i of [1,2,3]; track i) { <div class="skel"></div> }</div> }
+      @else if (!recent()!.length) { <div class="empty"><ec-icon name="inbox" [size]="30"/><p>No enquiries yet.</p></div> }
+      @else { <ul class="rec">@for (e of recent()!; track e.id) { <li><span class="av">{{e.name.charAt(0)}}</span><div><b>{{e.name}}</b><small>{{e.propertyTitle}}</small></div><span class="st" [class.info]="e.status==='New'">{{e.status}}</span></li> }</ul> }
+    </section>
+  </div>

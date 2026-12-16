@@ -1,0 +1,46 @@
+<div class="ph"><div><h1>Hello, {{first()}}.</h1><p>Your properties, customers and visits at a glance.</p></div>
+  <a routerLink="/agent/properties" [queryParams]="{add: 1}" class="btn ember"><ec-icon name="plus" [size]="18"/> Add property</a></div>
+
+@if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+
+<div class="stats">
+  @for (s of cards(); track s.l; let i = $index) {
+    <a class="stat" [routerLink]="s.to" [queryParams]="s.q" [style.--i]="i"><span class="si {{s.c}}"><ec-icon [name]="s.i" [size]="22"/></span>
+      <b>@if (stats()) { <span [appCount]="s.v">{{s.v}}</span> } @else { <span class="skel sk"></span> }</b><small>{{s.l}}</small></a>
+  }
+</div>
+
+@if ((rejected() && rejected()!.length) || rejectedAgr().length) {
+  <section class="panel attn">
+    <div class="sh"><h3>Needs your attention</h3>@if (rejected()?.length) { <a routerLink="/agent/properties" [queryParams]="{view: 'rejected'}" class="lnk">View all</a> }</div>
+    <ul class="rec">
+      @for (g of rejectedAgr(); track g.id) {
+        <li><span class="ic bad"><ec-icon name="file" [size]="20"/></span>
+          <div><b>Agreement {{g.reference}} · {{g.customerName}}</b><small>Changes requested: {{g.rejectionReason || 'No reason given'}}</small></div>
+          <a class="btn ghost sm" routerLink="/agent/agreements" [queryParams]="{open: g.id}">Fix &amp; resubmit</a></li>
+      }
+      @for (p of rejected() ?? []; track p.id) {
+        <li><span class="ic bad"><ec-icon name="alert" [size]="20"/></span>
+          <div><b>{{p.title}}</b><small>Rejected: {{p.rejectionReason || 'No reason given'}}</small></div>
+          <a class="btn ghost sm" [routerLink]="['/agent/properties', p.id]">Fix &amp; resubmit</a></li>
+      }
+    </ul>
+  </section>
+}
+
+<div class="two">
+  <section class="panel">
+    <div class="sh"><h3>Latest enquiries</h3><a routerLink="/agent/enquiries" class="lnk">View all</a></div>
+    @if (!enquiries()) { <div class="skrows">@for (i of [1,2,3]; track i) { <div class="skel"></div> }</div> }
+    @else if (!enquiries()!.length) { <div class="empty"><ec-icon name="inbox" [size]="30"/><p>No enquiries yet. They appear here when customers contact you from the website.</p></div> }
+    @else { <ul class="rec">@for (e of enquiries()!; track e.id) {
+      <li><a class="row" [routerLink]="['/agent/enquiries', e.id]"><span class="av">{{e.name.charAt(0)}}</span><div><b>{{e.name}}</b><small>{{e.propertyTitle}}</small></div><span class="st {{tone(e.status)}}">{{e.status}}</span></a></li> }</ul> }
+  </section>
+  <section class="panel">
+    <div class="sh"><h3>Upcoming visits</h3><a routerLink="/agent/visits" class="lnk">View all</a></div>
+    @if (!visits()) { <div class="skrows">@for (i of [1,2,3]; track i) { <div class="skel"></div> }</div> }
+    @else if (!visits()!.length) { <div class="empty"><ec-icon name="calendar" [size]="30"/><p>No visits scheduled. Open an enquiry to schedule one.</p></div> }
+    @else { <ul class="rec">@for (v of visits()!; track v.id) {
+      <li><a class="row" [routerLink]="['/agent/enquiries', v.enquiryId]"><span class="ic"><ec-icon name="calendar" [size]="20"/></span><div><b>{{v.name}}</b><small>{{v.propertyTitle}}</small></div><span class="when">{{when(v.scheduledFor)}}</span></a></li> }</ul> }
+  </section>
+</div>

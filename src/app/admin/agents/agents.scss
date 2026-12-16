@@ -1,0 +1,7 @@
+@use '../../shared/staff-shared';
+.who{display:flex;gap:12px;align-items:center;min-width:230px}.who b{display:block}
+.av{width:42px;height:42px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:700;font-family:var(--font-display);flex:none}
+.tog{cursor:pointer;transition:transform .2s}.tog:hover{transform:scale(1.06)}
+tr.off .who{opacity:.55}.new{color:var(--ember)!important;font-weight:700}
+.empty h3{font-size:24px;color:var(--ink)}
+@media(max-width:760px){.who{min-width:0}}

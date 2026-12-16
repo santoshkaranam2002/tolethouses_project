@@ -1,0 +1,5 @@
+@use '../../shared/staff-shared';
+.pl{font-weight:600}.pl:hover{color:var(--ember)}.msg{max-width:240px;color:var(--ink-2)}
+.ss{min-height:40px;border-radius:99px;font-weight:600;min-width:140px;font-size:14px}
+.rs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rs .input{min-width:200px;flex:1}
+@media(max-width:760px){.msg{max-width:none}}

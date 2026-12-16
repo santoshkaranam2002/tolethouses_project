@@ -1,0 +1,8 @@
+@use '../../shared/staff-shared';
+.list{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.list button{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px;border-radius:16px;border:1px solid transparent;transition:all .2s}.list button:hover{background:var(--sand)}
+.list button.unread{background:#fffaf0;border-color:var(--gold-soft)}.list button.unread b::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ember);margin-left:8px}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--sand);flex:none}.ic.approval{background:#d8f1e2;color:#1c6b45}.ic.rejection{background:#fde2dc;color:#a22a18}.ic.review{background:#fdf0d5;color:#8a5a10}.ic.enquiry{background:#e1ecf8;color:#1d4f86}.ic.booking{background:#efe3fa;color:#5d33a0}
+.tx{display:grid;gap:2px;flex:1;min-width:0}.tx small{color:var(--ink-3)}em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+@media(max-width:600px){.list button{flex-wrap:wrap}em{width:100%;padding-left:56px}}
+.ic.agreement{background:#e1ecf8;color:#1d4f86}

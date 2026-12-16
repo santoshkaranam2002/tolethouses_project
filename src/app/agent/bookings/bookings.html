@@ -1,0 +1,37 @@
+<div class="ph"><div><h1>Bookings</h1><p>{{items() ? items()!.length : '…'}} booking request{{items()?.length === 1 ? '' : 's'}} · confirm the booking, get the rental agreement approved, then mark the home rented.</p></div></div>
+<div class="tools"><div class="pills" role="tablist">
+  <button [class.on]="!filter()" (click)="filter.set('')">All <small>{{items()?.length ?? 0}}</small></button>
+  @for (s of statuses(); track s) { <button [class.on]="filter() === s" (click)="filter.set(s)">{{s}} <small>{{count(s)}}</small></button> }
+</div></div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !shown().length) { <div class="empty"><ec-icon name="key" [size]="34"/><p>No bookings {{filter() ? 'in this tab' : 'yet — create one from an enquiry once the customer agrees'}}.</p></div> }
+  @else if (items()) {
+    <div class="scroll"><table class="tbl rt"><thead><tr><th>Customer</th><th>Property</th><th>Rent</th><th>Move-in</th><th>Agreement</th><th>Status</th><th></th></tr></thead><tbody>
+      @for (b of shown(); track b.id) {
+        <tr [class.busy]="busyId() === b.id">
+          <td><a class="pl" [routerLink]="['/agent/enquiries', b.enquiryId]">{{b.name}}</a><small class="sm"><a [href]="'tel:' + b.phone">{{b.phone}}</a></small></td>
+          <td data-l="Property"><a class="pl" [routerLink]="['/agent/properties', b.propertyId]">{{b.propertyTitle}}</a><small class="sm">Now <span class="st {{tone(b.propertyStatus)}}">{{b.propertyStatus}}</span></small></td>
+          <td data-l="Rent"><b>{{money(b.rent)}}</b>@if (b.advance) { <small class="sm">Advance {{money(b.advance)}}</small> }</td>
+          <td data-l="Move-in">{{when(b.moveInDate)}}</td>
+          <td data-l="Agreement">
+            @if (agr(b); as a) { <button class="st {{tone(a.status)}} chip" (click)="viewing.set(a)" [attr.aria-label]="'Open agreement ' + a.reference"><ec-icon name="file" [size]="13"/> {{a.status}}</button> }
+            @else if (b.status === 'Requested' || b.status === 'Confirmed') { <button class="btn sm ghost" (click)="preparing.set(b)"><ec-icon name="upload" [size]="15"/> Prepare</button> }
+            @else { <span class="mut">—</span> }
+          </td>
+          <td data-l="Status"><span class="st {{tone(b.status)}}">{{b.status}}</span></td>
+          <td class="acts">
+            @if (b.status === 'Requested') { <button class="btn sm ember" (click)="setStatus(b, 'Confirmed')">Confirm</button> }
+            @if (b.status === 'Confirmed') { <button class="btn sm ember" (click)="agrDone(b) ? setStatus(b, 'Completed') : agr(b) ? viewing.set(agr(b)) : preparing.set(b)" [title]="agrDone(b) ? '' : 'The agreement must be approved first'">Mark rented</button> }
+            @if (b.status === 'Requested' || b.status === 'Confirmed') { <button class="btn sm ghost" (click)="setStatus(b, 'Cancelled')">Cancel</button> }
+            @if (b.status === 'Cancelled') { <button class="ibtn del" (click)="remove(b)" aria-label="Delete"><ec-icon name="trash" [size]="18"/></button> }
+          </td>
+        </tr>
+      }</tbody></table></div>
+  }
+</section>
+
+@if (preparing(); as b) { <ec-agreement-form [booking]="b" [agreement]="fixing()" (close)="preparing.set(null); fixing.set(null)" (saved)="saved($event)"/> }
+@if (viewing(); as a) { <ec-agreement-view [agreement]="a" role="agent" (close)="viewing.set(null)" (changed)="loadAgreements()" (edit)="startFix($event)"/> }

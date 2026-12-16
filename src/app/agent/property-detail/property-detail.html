@@ -1,0 +1,80 @@
+<a routerLink="/agent/properties" class="back"><ec-icon name="chevL" [size]="16"/> My properties</a>
+
+@if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+@if (!p() && !error()) { <div class="skrows"><div class="skel big"></div><div class="skel"></div><div class="skel"></div></div> }
+
+@if (p(); as h) {
+  <div class="ph">
+    <div><h1>{{h.title}}</h1><p>{{h.location ? h.location + ', ' : ''}}{{h.city}} · {{h.categoryLabel}}</p></div>
+    <div class="actions">
+      <span class="st {{tone(shown())}} lg">{{shown()}}</span>
+      <button class="btn ghost" (click)="editing.set(true)"><ec-icon name="edit" [size]="18"/> Edit</button>
+      @if (h.approvalStatus === 'Approved') { <button class="btn ember" (click)="availOpen.set(true)"><ec-icon name="key" [size]="18"/> Change availability</button> }
+    </div>
+  </div>
+
+  @if (h.approvalStatus === 'Rejected') {
+    <div class="callout bad"><ec-icon name="alert" [size]="20"/><div><b>Rejected by the admin</b><br/>{{h.rejectionReason || 'No reason was given.'}}<br/>
+      <button class="btn sm ember fix" (click)="editing.set(true)">Edit &amp; resubmit</button></div></div>
+  } @else if (h.approvalStatus === 'Pending') {
+    <div class="callout warn"><ec-icon name="clock" [size]="20"/><div><b>Waiting for admin approval.</b> It is not visible to customers yet. You’ll get a notification as soon as it’s reviewed.</div></div>
+  } @else if (h.live) {
+    <div class="callout ok"><ec-icon name="check" [size]="20"/><div><b>Live on the website.</b> Customers can find and enquire about this home. <a [routerLink]="['/homes', h.id]" target="_blank">Open public page</a></div></div>
+  } @else if (h.expired) {
+    <div class="callout warn"><ec-icon name="clock" [size]="20"/><div><b>This listing expired on {{h.expiresOn}}.</b> It is hidden from customers. Renew it if the home is still free.</div></div>
+  } @else {
+    <div class="callout info"><ec-icon name="alert" [size]="20"/><div><b>Marked {{h.status.toLowerCase()}}.</b> Hidden from customers@if (h.statusChangedOn) { since {{h.statusChangedOn}} }. The record is kept.</div></div>
+  }
+
+  <div class="grid">
+    <div class="main">
+      <section class="panel">
+        <div class="gal">
+          <div class="hero"><ec-img [src]="h.images[photo()]" [seed]="h.id" label="" [alt]="h.title" [eager]="true"/></div>
+          @if (h.images.length > 1) { <div class="thumbs">@for (u of h.images; track u; let i = $index) { <button [class.on]="i === photo()" (click)="photo.set(i)" [attr.aria-label]="'Photo ' + (i + 1)"><ec-img [src]="u" [seed]="h.id" label="" alt=""/></button> }</div> }
+        </div>
+      </section>
+
+      <section class="panel">
+        <h3>Property details</h3>
+        <dl class="kv">
+          <div><dt>Monthly rent</dt><dd>{{money(h.price)}}</dd></div>
+          <div><dt>Type</dt><dd>{{h.categoryLabel}}</dd></div>
+          <div><dt>Bedrooms</dt><dd>{{h.beds}}</dd></div>
+          <div><dt>Bathrooms</dt><dd>{{h.baths}}</dd></div>
+          <div><dt>Area</dt><dd>{{h.area}} sq ft</dd></div>
+          <div><dt>Floor</dt><dd>{{h.floor}}</dd></div>
+          <div><dt>Furnishing</dt><dd>{{h.furnishing}}</dd></div>
+          <div><dt>Added on</dt><dd>{{h.createdDate}}</dd></div>
+          @if (h.approvalStatus === 'Approved') { <div><dt>Listing valid until</dt><dd>{{h.expiresOn || '—'}}</dd></div> }
+          @if (h.latitude !== null && h.longitude !== null) { <div><dt>Map pin</dt><dd>{{h.latitude}}, {{h.longitude}}</dd></div> }
+        </dl>
+        @if (h.description) { <h4>Description</h4><p class="desc">{{h.description}}</p> }
+        @if (h.amenities.length) { <h4>Amenities</h4><div class="chips">@for (a of h.amenities; track a) { <span class="chip">{{a}}</span> }</div> }
+      </section>
+
+      <section class="panel">
+        <div class="sh"><h3>Enquiries for this property</h3><a routerLink="/agent/enquiries" class="lnk">All enquiries</a></div>
+        @if (!enquiries().length) { <p class="muted">No enquiries yet.</p> }
+        @else { <ul class="enq">@for (e of enquiries(); track e.id) { <li><a [routerLink]="['/agent/enquiries', e.id]"><span class="av">{{e.name.charAt(0)}}</span><div><b>{{e.name}}</b><small>{{e.phone}} · {{e.date}}</small></div><span class="st {{tone(e.status)}}">{{e.status}}</span></a></li> }</ul> }
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <h3>Owner <small>(private)</small></h3>
+        <dl class="kv one"><div><dt>Name</dt><dd>{{h.landlordName || '—'}}</dd></div>
+          <div><dt>Phone</dt><dd>@if (h.landlordPhone) { <a [href]="'tel:' + h.landlordPhone">{{h.landlordPhone}}</a> } @else { — }</dd></div></dl>
+        <p class="muted tiny">Only you and the admin can see the owner’s details. Customers see your contact details instead.</p>
+      </section>
+      <section class="panel">
+        <h3>Activity history</h3>
+        <ec-history-list [entries]="h.history"/>
+      </section>
+      @if (canDelete()) { <button class="btn ghost danger" (click)="remove()"><ec-icon name="trash" [size]="18"/> Delete this property</button> }
+    </aside>
+  </div>
+
+  @if (editing()) { <ec-property-form [property]="h" (close)="editing.set(false)" (saved)="onSaved()"/> }
+  @if (availOpen()) { <ec-availability-dialog [property]="h" (close)="availOpen.set(false)" (saved)="onAvail()"/> }
+}

@@ -1,0 +1,34 @@
+  <div class="ph"><div><h1>Locations</h1><p>Cities and localities customers can search. Add a city here and it appears across the whole site — no code changes.</p></div>
+    <button class="btn ember" (click)="openForm(null)"><ec-icon name="plus" [size]="18"/> Add city</button></div>
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!cities() && !error()) { <div class="grid">@for (i of [1,2]; track i) { <div class="skel big"></div> }</div> }
+  @else if (cities()) {
+    <div class="grid">
+      @for (c of cities()!; track c.id; let i = $index) {
+        <article class="city" [class.off]="!c.active" [style.--i]="i">
+          <div class="ct"><div><h3>{{c.name}}</h3><small>{{c.state || '—'}}@if (c.tagline) { · {{c.tagline}} }</small></div><span class="st" [class.ok]="c.active">{{c.active ? 'Live' : 'Hidden'}}</span></div>
+          <p class="cnt"><b>{{c.propertyCount}}</b> live {{c.propertyCount === 1 ? 'listing' : 'listings'}} · <b>{{c.areas.length}}</b> localities</p>
+          <div class="areas">@for (a of c.areas; track a) { <span class="chip">{{a}}</span> } @empty { <small class="muted">No localities yet</small> }</div>
+          <div class="ca"><button class="btn ghost sm" (click)="openForm(c)"><ec-icon name="edit" [size]="16"/> Edit</button>
+            <button class="btn ghost sm" (click)="toggle(c)">{{c.active ? 'Hide' : 'Show'}}</button>
+            <button class="ibtn del" (click)="remove(c)" aria-label="Delete city"><ec-icon name="trash" [size]="18"/></button></div>
+        </article>
+      }
+    </div>
+  }
+
+  @if (editing() !== undefined) {
+    <div class="scrim" (click)="editing.set(undefined)"></div>
+    <div class="dlg" role="dialog" aria-modal="true">
+      <h2>{{editing() ? 'Edit city' : 'Add a city'}}</h2>
+      <form (ngSubmit)="save()" novalidate>
+        <label class="field"><span>City name *</span><input class="input" [class.invalid]="tried && name.trim().length < 2" name="name" [(ngModel)]="name" placeholder="e.g. Hyderabad"/>@if (tried && name.trim().length < 2) { <small class="err">Enter the city name.</small> }</label>
+        <label class="field"><span>State</span><input class="input" name="state" [(ngModel)]="state" placeholder="e.g. Telangana"/></label>
+        <label class="field"><span>Tagline <em>(optional)</em></span><input class="input" name="tagline" [(ngModel)]="tagline" placeholder="e.g. The City of Pearls"/></label>
+        <label class="field"><span>Localities <em>(one per line or comma-separated)</em></span><textarea class="textarea" name="areas" [(ngModel)]="areasText" rows="5" placeholder="Gachibowli&#10;Madhapur&#10;Banjara Hills"></textarea></label>
+        <label class="check"><input type="checkbox" name="active" [(ngModel)]="active"/><span>Show this city to customers</span></label>
+        @if (formErr()) { <p class="errbox"><ec-icon name="alert" [size]="18"/> {{formErr()}}</p> }
+        <div class="fb"><button type="button" class="btn ghost" (click)="editing.set(undefined)">Cancel</button><button class="btn ember" type="submit" [disabled]="saving()">@if (saving()) { <span class="spin"></span> Saving… } @else { Save city }</button></div>
+      </form>
+    </div>
+  }

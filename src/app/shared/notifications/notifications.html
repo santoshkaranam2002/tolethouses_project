@@ -1,0 +1,18 @@
+<div class="ph"><div><h1>Notifications</h1><p>{{unread()}} unread · approvals, rejections, new enquiries and more.</p></div>
+  @if (unread()) { <button class="btn ghost" (click)="readAll()"><ec-icon name="check" [size]="18"/> Mark all read</button> }</div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !items()!.length) { <div class="empty"><ec-icon name="bell" [size]="34"/><p>No notifications yet.</p></div> }
+  @else if (items()) {
+    <ul class="list">
+      @for (n of items()!; track n.id) {
+        <li><button [class.unread]="!n.read" (click)="open(n)">
+          <span class="ic {{n.kind}}"><ec-icon [name]="icon[n.kind] || 'bell'" [size]="20"/></span>
+          <span class="tx"><b>{{n.title}}</b>@if (n.message) { <small>{{n.message}}</small> }</span>
+          <em>{{n.created}}</em></button></li>
+      }
+    </ul>
+  }
+</section>

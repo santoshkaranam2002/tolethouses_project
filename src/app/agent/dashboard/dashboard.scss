@@ -1,0 +1,13 @@
+@use '../../shared/staff-shared';
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:grid;gap:4px;transition:all .4s var(--ease);animation:pagein .6s var(--ease) both;animation-delay:calc(var(--i)*60ms)}.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.si{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px;background:var(--sand)}.si.a{background:#fbe7c4;color:#8a5a10}.si.b{background:#d9f3e8;color:#0b6b52}.si.c{background:#e1ecf8;color:#1d4f86}.si.d{background:#fde2dc;color:#a22a18}.si.e{background:#efe3fa;color:#5d33a0}
+.stat b{font-family:var(--font-display);font-size:38px;font-weight:600;line-height:1}.sk{display:block;height:34px;width:60px}.stat small{color:var(--ink-3)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel h3{font-size:24px;margin-bottom:18px}.sh{display:flex;justify-content:space-between;align-items:baseline}.lnk{color:var(--ember);font-weight:700;font-size:14px}
+.attn{margin-bottom:22px;border-color:#f3c9bf;background:#fffaf8}
+.rec{list-style:none;padding:0;margin:0;display:grid;gap:4px}.rec li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--line)}.rec li:last-child{border:0}.rec div{flex:1;min-width:0}.rec b{display:block}.rec small{color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;align-items:center;gap:12px;width:100%;border-radius:12px}.row:hover b{color:var(--ember)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:700;font-family:var(--font-display);flex:none}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--sand);display:grid;place-items:center;flex:none}.ic.bad{background:#fde2dc;color:#a22a18}
+.when{font-weight:700;font-size:13.5px;white-space:nowrap;color:var(--sea)}
+@media(max-width:900px){.two{grid-template-columns:1fr}}

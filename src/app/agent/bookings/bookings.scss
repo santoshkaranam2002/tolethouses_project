@@ -1,0 +1,5 @@
+@use '../../shared/staff-shared';
+.pl{font-weight:600}.pl:hover{color:var(--ember)}
+.acts .btn{margin-left:6px}
+@media(max-width:760px){.acts .btn{margin:0 6px 0 0}}
+.chip{border:0;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font:inherit}.chip:hover{filter:brightness(.95)}.mut{color:var(--ink-3)}

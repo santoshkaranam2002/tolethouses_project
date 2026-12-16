@@ -15,6 +15,7 @@ export class AuthService {
   readonly user = this.session;
   readonly loggedIn = computed(() => !!this.session());
   readonly isAdmin = computed(() => this.session()?.role === 'admin');
+  readonly isAgent = computed(() => this.session()?.role === 'agent');
   readonly token = computed(() => this.session()?.token ?? '');
 
   private restore(): Session | null {
@@ -45,5 +46,5 @@ export class AuthService {
     this.persist(null);
     this.router.navigate(['/login'], { queryParams: { expired: 1 } });
   }
-  homeUrl() { return this.isAdmin() ? '/admin' : '/'; }
+  homeUrl() { return this.isAdmin() ? '/admin' : this.isAgent() ? '/agent' : '/'; }
 }

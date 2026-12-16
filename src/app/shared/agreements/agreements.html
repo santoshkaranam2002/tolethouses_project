@@ -1,0 +1,31 @@
+<div class="ph"><div><h1>Rental agreements</h1>
+  <p>@if (role === 'admin') { Check the signed PDFs the agents upload — approve them or send them back with a reason. } @else { Agreements you prepared for confirmed bookings. Start one from a booking. }</p></div>
+  @if (role === 'agent') { <a routerLink="/agent/bookings" class="btn ember"><ec-icon name="key" [size]="18"/> Go to bookings</a> }</div>
+
+<div class="tools"><div class="pills" role="tablist">
+  @if (role === 'agent') { <button [class.on]="!tab()" (click)="tab.set('')">All <small>{{n('all')}}</small></button> }
+  @for (s of tabs; track s) { <button [class.on]="tab() === s" (click)="tab.set(s)">{{s}} <small [class.hot]="role === 'admin' && s === 'Pending Review' && n(s)">{{n(s)}}</small></button> }
+</div></div>
+<div class="tools"><input class="input grow" type="search" placeholder="Search reference, customer, property…" [ngModel]="q()" (ngModelChange)="q.set($event)" aria-label="Search agreements"/></div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !shown().length) { <div class="empty"><ec-icon name="file" [size]="34"/><p>@if (tab() === 'Pending Review' && role === 'admin') { Nothing waiting for review. } @else { No agreements {{tab() || q() ? 'match this view' : 'yet'}}. }</p></div> }
+  @else if (items()) {
+    <div class="scroll"><table class="tbl rt"><thead><tr><th>Agreement</th><th>Customer</th><th>Property</th><th>Terms</th><th>Status</th><th></th></tr></thead><tbody>
+      @for (a of shown(); track a.id) {
+        <tr (click)="open.set(a)" class="click">
+          <td><b>{{a.reference}}</b><small class="sm">v{{a.version}} · {{when(a.updatedDate)}}@if (role === 'admin') { · {{a.agentName}} }</small></td>
+          <td data-l="Customer">{{a.customerName}}<small class="sm">{{a.customerPhone}}</small></td>
+          <td data-l="Property">{{a.propertyTitle}}<small class="sm">{{a.propertyCity}}</small></td>
+          <td data-l="Terms"><b>{{money(a.rent)}}</b><small class="sm">{{a.durationMonths}} months · advance {{money(a.advance)}}</small></td>
+          <td data-l="Status"><span class="st {{tone(a.status)}}">{{a.status}}</span>@if (a.status === 'Approved' && a.linkActive) { <small class="sm">Link shared</small> }</td>
+          <td class="acts"><button class="btn sm {{role === 'admin' && a.status === 'Pending Review' ? 'ember' : 'ghost'}}" (click)="open.set(a); $event.stopPropagation()">{{role === 'admin' && a.status === 'Pending Review' ? 'Review' : 'Open'}}</button></td>
+        </tr>
+      }</tbody></table></div>
+  }
+</section>
+
+@if (open(); as a) { <ec-agreement-view [agreement]="a" [role]="role" (close)="open.set(null)" (changed)="refresh($event)" (edit)="startFix($event)"/> }
+@if (fixing(); as x) { <ec-agreement-form [booking]="x.b" [agreement]="x.a" (close)="fixing.set(null)" (saved)="fixed($event)"/> }

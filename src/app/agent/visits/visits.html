@@ -1,0 +1,28 @@
+<div class="ph"><div><h1>Visits</h1><p>{{count('Scheduled')}} upcoming · schedule new visits from an enquiry and update the outcome here.</p></div></div>
+<div class="tools"><div class="pills" role="tablist">
+  <button [class.on]="!filter()" (click)="filter.set('')">All <small>{{items()?.length ?? 0}}</small></button>
+  @for (s of statuses(); track s) { <button [class.on]="filter() === s" (click)="filter.set(s)">{{s}} <small>{{count(s)}}</small></button> }
+</div></div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !shown().length) { <div class="empty"><ec-icon name="calendar" [size]="34"/><p>No {{filter() ? filter().toLowerCase() : ''}} visits. Open an enquiry and use “Schedule a visit”.</p></div> }
+  @else if (items()) {
+    <div class="scroll"><table class="tbl rt"><thead><tr><th>When</th><th>Customer</th><th>Property</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>
+      @for (v of shown(); track v.id) {
+        <tr [class.busy]="busyId() === v.id">
+          <td>@if (reschedId() === v.id) { <div class="rs"><input class="input" type="datetime-local" [(ngModel)]="reschedAt" name="r{{v.id}}"/><button class="btn sm ember" (click)="saveResched(v)">Save</button><button class="btn sm ghost" (click)="reschedId.set(0)">Cancel</button></div> }
+            @else { <b>{{when(v.scheduledFor)}}</b> }</td>
+          <td data-l="Customer"><a class="pl" [routerLink]="['/agent/enquiries', v.enquiryId]">{{v.name}}</a><small class="sm"><a [href]="'tel:' + v.phone">{{v.phone}}</a></small></td>
+          <td data-l="Property"><a class="pl" [routerLink]="['/agent/properties', v.propertyId]">{{v.propertyTitle}}</a><small class="sm">{{v.propertyLocation ? v.propertyLocation + ', ' : ''}}{{v.propertyCity}}</small></td>
+          <td data-l="Note" class="msg">{{v.note || '—'}}</td>
+          <td data-l="Status"><select class="select ss" [ngModel]="v.status" (ngModelChange)="setStatus(v, $event)" [attr.aria-label]="'Status of visit with ' + v.name">@for (s of statuses(); track s) { <option [value]="s">{{s}}</option> }</select></td>
+          <td class="acts">
+            @if (v.status === 'Scheduled') { <button class="ibtn" (click)="startResched(v)" aria-label="Reschedule" title="Reschedule"><ec-icon name="edit" [size]="18"/></button> }
+            <a class="ibtn" [href]="'tel:' + v.phone" aria-label="Call" title="Call"><ec-icon name="phone" [size]="18"/></a>
+            <button class="ibtn del" (click)="remove(v)" aria-label="Delete"><ec-icon name="trash" [size]="18"/></button></td>
+        </tr>
+      }</tbody></table></div>
+  }
+</section>

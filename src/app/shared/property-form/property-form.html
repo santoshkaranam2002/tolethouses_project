@@ -1,0 +1,54 @@
+  <div class="scrim" (click)="close.emit()"></div>
+  <aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="edit() ? 'Edit property' : 'Add property'">
+    <header><h2>{{edit() ? 'Edit property' : 'Add a property'}}</h2><button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+    <form (ngSubmit)="save()" novalidate>
+      <div class="body">
+        @if (!isAdmin()) {
+          @if (property()?.approvalStatus === 'Rejected') { <div class="callout bad full"><ec-icon name="alert" [size]="20"/><div><b>The admin rejected this listing.</b><br/>{{property()!.rejectionReason || 'No reason was given.'}}<br/><small>Fix it below and save — it goes back to the admin automatically.</small></div></div> }
+          @else if (property()?.approvalStatus === 'Approved') { <div class="callout warn full"><ec-icon name="alert" [size]="20"/><div>This listing is live. Saving changes sends it back to the admin for approval, and it stays hidden from customers until approved.</div></div> }
+          @else if (!edit()) { <div class="callout info full"><ec-icon name="clipboard" [size]="20"/><div>New properties go to the admin for approval first. Once approved (and available) they appear on the public website automatically.</div></div> }
+        }
+        <label class="field full"><span>Title *</span><input class="input" [class.invalid]="tried() && err('title')" name="title" [(ngModel)]="f.title" maxlength="120" placeholder="e.g. Sea-facing 3BHK with balcony"/>@if (tried() && err('title')) { <small class="err">{{err('title')}}</small> }</label>
+
+        <label class="field"><span>Property type *</span><select class="select" name="category" [(ngModel)]="f.category">@for (c of meta.categories(); track c.key) { <option [value]="c.key">{{c.label}}</option> }</select></label>
+        <label class="field"><span>Monthly rent (₹) *</span><input class="input" [class.invalid]="tried() && err('price')" name="price" type="number" min="1" [(ngModel)]="f.price" placeholder="25000"/>@if (tried() && err('price')) { <small class="err">{{err('price')}}</small> }</label>
+
+        <label class="field"><span>City *</span><select class="select" name="city" [(ngModel)]="f.city" (ngModelChange)="f.location=''"><option value="">Select city</option>@for (c of meta.cities(); track c.id) { <option [value]="c.name">{{c.name}}</option> }</select>@if (tried() && err('city')) { <small class="err">{{err('city')}}</small> }</label>
+        <label class="field"><span>Locality / area</span><input class="input" name="location" [(ngModel)]="f.location" list="areas" placeholder="Start typing…" maxlength="150"/><datalist id="areas">@for (a of areas(); track a) { <option [value]="a"></option> }</datalist></label>
+
+        <label class="field"><span>Bedrooms</span><input class="input" name="beds" type="number" min="0" max="20" [(ngModel)]="f.beds"/></label>
+        <label class="field"><span>Bathrooms</span><input class="input" name="baths" type="number" min="0" max="20" [(ngModel)]="f.baths"/></label>
+        <label class="field"><span>Area (sq ft)</span><input class="input" name="area" type="number" min="0" [(ngModel)]="f.area"/></label>
+        <label class="field"><span>Floor</span><input class="input" name="floor" [(ngModel)]="f.floor" placeholder="e.g. 5th, Ground" maxlength="30"/></label>
+
+        <label class="field"><span>Furnishing</span><select class="select" name="furnishing" [(ngModel)]="f.furnishing">@for (x of meta.furnishing(); track x) { <option [value]="x">{{x}}</option> }</select></label>
+        @if (isAdmin()) { <label class="field"><span>Status</span><select class="select" name="status" [(ngModel)]="f.status">@for (s of meta.statuses(); track s) { <option [value]="s">{{s}}</option> }</select></label> }
+
+        <label class="field full"><span>Description</span><textarea class="textarea" name="description" [(ngModel)]="f.description" rows="4" placeholder="What makes this home special?"></textarea></label>
+
+        <div class="field full"><span>Amenities</span>
+          <div class="am">@for (a of meta.amenities(); track a) { <button type="button" [class.on]="has(a)" (click)="toggle(a)"><ec-icon [name]="icons[a] || 'check'" [size]="16"/> {{a}}</button> }</div></div>
+
+        <label class="field"><span>Latitude <em>(optional)</em></span><input class="input" name="lat" type="number" step="any" [(ngModel)]="f.latitude" placeholder="17.7231"/>@if (tried() && err('latitude')) { <small class="err">{{err('latitude')}}</small> }</label>
+        <label class="field"><span>Longitude <em>(optional)</em></span><input class="input" name="lng" type="number" step="any" [(ngModel)]="f.longitude" placeholder="83.3012"/>@if (tried() && err('longitude')) { <small class="err">{{err('longitude')}}</small> }</label>
+        <div class="field full"><button type="button" class="btn ghost" (click)="useMyLocation()"><ec-icon name="locate" [size]="18"/> Use my current location</button><small class="hint">Leave this empty and we’ll find the position from the locality and city, so the home shows up in customers’ “Nearby” search.</small></div>
+
+        <div class="field full owner"><span>Property owner <em>(private — only you and the admin can see this)</em></span></div>
+        <label class="field"><span>Owner name</span><input class="input" name="landlordName" [(ngModel)]="f.landlordName" maxlength="150" placeholder="e.g. Mr. Rao"/></label>
+        <label class="field"><span>Owner phone</span><input class="input" name="landlordPhone" type="tel" inputmode="tel" [(ngModel)]="f.landlordPhone" maxlength="20" placeholder="+91 98765 43210"/></label>
+
+        @if (isAdmin()) { <label class="check full"><input type="checkbox" name="featured" [(ngModel)]="f.featured"/><span>Feature this home on the homepage</span></label> }
+
+        <div class="field full"><span>Photos <em>({{totalPhotos()}}/{{max}} · JPG, PNG, WebP, up to {{mb}} MB each)</em></span>
+          <div class="ph">
+            @for (u of existingKept(); track u) { <div class="pv"><img [src]="u" alt="Existing photo"/><button type="button" (click)="removeExisting(u)" aria-label="Remove photo"><ec-icon name="close" [size]="14"/></button></div> }
+            @for (n of newFiles(); track n.url) { <div class="pv new"><img [src]="n.url" alt="New photo"/><button type="button" (click)="removeNew(n)" aria-label="Remove photo"><ec-icon name="close" [size]="14"/></button></div> }
+            @if (totalPhotos() < max) { <label class="add"><ec-icon name="upload" [size]="22"/><span>Add photos</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden (change)="pick($event)"/></label> }
+          </div>
+          @if (photoErr()) { <small class="err">{{photoErr()}}</small> }
+        </div>
+        @if (serverErr()) { <p class="errbox full" role="alert"><ec-icon name="alert" [size]="18"/> {{serverErr()}}</p> }
+      </div>
+      <footer><button type="button" class="btn ghost" (click)="close.emit()">Cancel</button><button class="btn ember" type="submit" [disabled]="saving()">@if (saving()) { <span class="spin"></span> Saving… } @else { {{label()}} }</button></footer>
+    </form>
+  </aside>

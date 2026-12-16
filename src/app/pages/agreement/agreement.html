@@ -1,0 +1,55 @@
+<main class="wrap">
+  <a routerLink="/" class="logo" aria-label="EstateCraft home"><ec-logo /></a>
+
+  @if (dead()) {
+    <section class="card center"><span class="big bad"><ec-icon name="lock" [size]="30"/></span><h1>This link can’t be used</h1><p>{{dead()}}</p><p class="mut">Please ask your agent to send you a new link.</p></section>
+  } @else if (!data()) {
+    <section class="card center">
+      <span class="big"><ec-icon name="file" [size]="30"/></span>
+      <h1>Your rental agreement</h1>
+      <p>To keep your document private, confirm it’s you. Enter the <b>last 4 digits</b> of the phone number you gave your agent.</p>
+      <form (ngSubmit)="unlock()" novalidate>
+        <input class="code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="• • • •" [(ngModel)]="code" aria-label="Last 4 digits of your phone number" autofocus/>
+        @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+        <button class="btn ember wide" type="submit" [disabled]="busy() === 'unlock'">@if (busy() === 'unlock') { <span class="spin"></span> Checking… } @else { View my agreement }</button>
+      </form>
+    </section>
+  } @else {
+    @let d = data()!;
+    <section class="card">
+      <header class="top"><div><small>Rental agreement · {{d.reference}}</small><h1>{{d.propertyTitle}}</h1><p class="mut">{{d.location || d.city}}</p></div>
+        <span class="st {{accepted() ? 'ok' : 'info'}}">{{accepted() ? 'Accepted' : 'Approved'}}</span></header>
+
+      <p class="hi">Hello {{d.customerName}}, your agent has prepared this agreement and it has been checked and approved by EstateCraft.</p>
+
+      <dl>
+        <div><dt>Monthly rent</dt><dd>{{money(d.rent)}}</dd></div><div><dt>Advance</dt><dd>{{money(d.advance)}}</dd></div>
+        <div><dt>Duration</dt><dd>{{d.durationMonths}} months</dd></div><div><dt>Starts</dt><dd>{{d.startDate}}</dd></div>
+        <div><dt>Maintenance</dt><dd>{{d.maintenance ? money(d.maintenance) + ' / month' : 'None'}}</dd></div><div><dt>Notice period</dt><dd>{{d.noticeDays}} days</dd></div>
+      </dl>
+      @if (d.termsNote) { <p class="note">{{d.termsNote}}</p> }
+
+      <div class="acts">
+        <button class="btn ember" (click)="view()" [disabled]="!!busy()">@if (busy() === 'view') { <span class="spin"></span> } @else { <ec-icon name="eye" [size]="18"/> } View PDF</button>
+        <button class="btn ghost" (click)="download()" [disabled]="!!busy()">@if (busy() === 'download') { <span class="spin dark"></span> } @else { <ec-icon name="download" [size]="18"/> } Download PDF</button>
+      </div>
+
+      @if (accepted()) {
+        <div class="callout ok"><ec-icon name="check" [size]="20"/><div><b>You accepted this agreement</b> as {{d.acceptedName}} on {{when(d.acceptedAt)}}. Keep a copy of the PDF for your records.</div></div>
+      } @else if (!confirming()) {
+        <div class="accept"><p>Read the PDF, then confirm you agree to these terms.</p><button class="btn" (click)="confirming.set(true)">I have read it — accept</button></div>
+      } @else {
+        <form class="accept" (ngSubmit)="accept()" novalidate>
+          <label class="field"><span>Type your full name to accept</span><input class="input" name="name" [(ngModel)]="name" maxlength="120" autocomplete="name" [placeholder]="d.customerName"/></label>
+          <p class="mut sm">By accepting you confirm that you have read the agreement and agree to its terms. Your name, the time and your device address are recorded.</p>
+          <div class="acts"><button type="button" class="btn ghost" (click)="confirming.set(false)">Back</button>
+            <button class="btn ember" type="submit" [disabled]="busy() === 'accept'">@if (busy() === 'accept') { <span class="spin"></span> Saving… } @else { Accept agreement }</button></div>
+        </form>
+      }
+      @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+
+      <footer>Questions? Contact {{d.agentName}}@if (d.agentPhone) { · <a [href]="'tel:' + d.agentPhone">{{d.agentPhone}}</a> }.<br/>
+        <span class="mut sm">EstateCraft verifies the document upload; stamp duty and registration, where the law requires them, remain the responsibility of the owner and tenant.</span></footer>
+    </section>
+  }
+</main>

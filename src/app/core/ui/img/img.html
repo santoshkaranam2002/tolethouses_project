@@ -1,0 +1,1 @@
+<img [src]="shown()" [alt]="alt()" [attr.loading]="eager() ? 'eager' : 'lazy'" [attr.fetchpriority]="eager() ? 'high' : null" decoding="async" [class.ready]="ready()" (load)="ready.set(true)" (error)="onErr()"/>

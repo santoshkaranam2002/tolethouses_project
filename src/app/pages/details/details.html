@@ -1,0 +1,131 @@
+  @if (loading()) {
+    <div class="wrap pad"><div class="skel sk-h"></div><div class="skel sk-g"></div></div>
+  } @else if (error()) {
+    <div class="wrap pad"><div class="state"><ec-icon name="home" [size]="38"/><h2>{{notFound() ? 'This home isn’t available' : 'Couldn’t load this home'}}</h2><p>{{error()}}</p>
+      <div class="sb"><a routerLink="/homes" class="btn">Browse homes</a>@if (!notFound()) { <button class="btn ghost" (click)="fetch(id())">Try again</button> }</div></div></div>
+  } @else if (p(); as h) {
+    <div class="wrap pad">
+      <div class="crumbs"><a routerLink="/homes"><ec-icon name="chevL" [size]="16"/> Back to homes</a>
+        <span class="trail"><a routerLink="/">Home</a> / <a [routerLink]="['/homes']" [queryParams]="{category: h.category}">{{h.categoryLabel}}</a> / {{h.city}}</span></div>
+
+      <div class="titlebar">
+        <div>
+          <div class="tags"><span class="chip ink"><ec-icon [name]="icons[h.category]" [size]="14"/> {{h.categoryLabel}}</span>
+            @if (h.featured) { <span class="chip gold">★ Featured</span> }
+            <span class="chip" [class.rent]="h.status==='Rented'">{{h.status === 'Available' ? '● Available now' : 'Currently rented'}}</span></div>
+          <h1>{{h.title}}</h1>
+          <p class="loc"><ec-icon name="pin" [size]="18"/> {{h.location ? h.location + ', ' : ''}}{{h.city}}</p>
+        </div>
+        <div class="acts">
+          <button class="ab" (click)="share(h)"><ec-icon name="share" [size]="18"/> Share</button>
+          <button class="ab" [class.on]="favs.has(h.id)" (click)="save(h)" [attr.aria-pressed]="favs.has(h.id)"><ec-icon name="heart" [size]="18" [fill]="favs.has(h.id)"/> {{favs.has(h.id) ? 'Saved' : 'Save'}}</button>
+        </div>
+      </div>
+
+      <!-- ── gallery ── -->
+      <div class="gal g{{min(imgs().length, 5)}}">
+        @for (im of shown(); track $index) {
+          <button class="tile t{{$index}}" (click)="openLb($index)" [attr.aria-label]="'Open photo ' + ($index + 1)">
+            <ec-img [src]="im" [seed]="h.id" [label]="h.categoryLabel" [alt]="h.title + ' photo ' + ($index + 1)" [eager]="$index === 0"/>
+            @if ($index === shown().length - 1 && imgs().length > shown().length) { <span class="more"><ec-icon name="camera" [size]="20"/> +{{imgs().length - shown().length}} photos</span> }
+          </button>
+        } @empty {
+          <div class="tile t0"><ec-img [src]="''" [seed]="h.id" [label]="h.categoryLabel" [alt]="h.title"/></div>
+        }
+        @if (imgs().length > 1) { <button class="all" (click)="openLb(0)"><ec-icon name="grid" [size]="16"/> View all {{imgs().length}} photos</button> }
+      </div>
+      <!-- mobile swipe gallery -->
+      <div class="swipe" (scroll)="onSwipe($event)">
+        @for (im of imgs(); track $index) { <button class="sl" (click)="openLb($index)"><ec-img [src]="im" [seed]="h.id" [label]="h.categoryLabel" [alt]="h.title + ' photo ' + ($index + 1)" [eager]="$index === 0"/></button> }
+        @empty { <div class="sl"><ec-img [src]="''" [seed]="h.id" [label]="h.categoryLabel" [alt]="h.title"/></div> }
+        @if (imgs().length > 1) { <span class="ctr">{{swipeIdx() + 1}} / {{imgs().length}}</span> }
+      </div>
+
+      <div class="cols">
+        <div class="main">
+          <div class="facts" appReveal>
+            @if (h.beds) { <div><ec-icon name="bed" [size]="24"/><b>{{h.beds}}</b><small>Bedroom{{h.beds>1?'s':''}}</small></div> }
+            @if (h.baths) { <div><ec-icon name="bath" [size]="24"/><b>{{h.baths}}</b><small>Bathroom{{h.baths>1?'s':''}}</small></div> }
+            @if (h.area) { <div><ec-icon name="area" [size]="24"/><b>{{h.area}}</b><small>sq ft</small></div> }
+            @if (h.floor && h.floor !== '—') { <div><ec-icon name="building" [size]="24"/><b>{{h.floor}}</b><small>Floor</small></div> }
+            <div><ec-icon name="sofa" [size]="24"/><b>{{h.furnishing}}</b><small>Furnishing</small></div>
+          </div>
+
+          <section appReveal>
+            <h2>About this home</h2>
+            <div class="desc" [class.clamp]="!more() && long()">
+              @for (para of paras(); track $index) { <p>{{para}}</p> } @empty { <p class="muted">The owner hasn’t added a description yet — send an enquiry and we’ll share every detail.</p> }
+            </div>
+            @if (long()) { <button class="link" (click)="more.set(!more())">{{more() ? 'Show less' : 'Read more'}}</button> }
+          </section>
+
+          @if (h.amenities.length) {
+            <section appReveal>
+              <h2>What this place offers</h2>
+              <div class="amen">@for (a of h.amenities; track a) { <div><span><ec-icon [name]="amenIcon[a] || 'check'" [size]="20"/></span>{{a}}</div> }</div>
+            </section>
+          }
+
+          <section appReveal>
+            <h2>Where you’ll be</h2>
+            <p class="muted lc">{{h.location ? h.location + ', ' : ''}}{{h.city}}</p>
+            @if (mapUrl(); as m) { <div class="map"><iframe [src]="m" loading="lazy" title="Map showing the home's location" referrerpolicy="no-referrer"></iframe></div> }
+            <a class="btn ghost sm gm" [href]="gmaps(h)" target="_blank" rel="noopener"><ec-icon name="pin" [size]="16"/> Open in Google Maps</a>
+          </section>
+        </div>
+
+        <!-- ── enquiry card ── -->
+        <aside class="side">
+          <div class="box">
+            <div class="pr"><b>{{money(h.price)}}</b><span>{{unit(h)}}</span></div>
+            <p class="pn">Rent per month · no hidden brokerage shown</p>
+            @if (h.status === 'Rented') { <div class="warn"><ec-icon name="alert" [size]="18"/> This home is currently rented. You can still enquire to be told when it’s free.</div> }
+
+            @if (sent()) {
+              <div class="done"><span class="ok"><ec-icon name="check" [size]="30" [stroke]="2.4"/></span><h3>Enquiry sent!</h3>
+                <p>The owner’s team will reach out on <b>{{phone}}</b> shortly.</p>
+                <div class="db"><button class="btn ghost sm" (click)="sent.set(false)">Send another</button></div></div>
+            } @else {
+              <form (ngSubmit)="submit(h)" novalidate>
+                <label class="field"><span>Your name</span><input class="input" [class.invalid]="tried() && nameBad()" name="name" [(ngModel)]="name" autocomplete="name" placeholder="Full name" maxlength="100"/>@if (tried() && nameBad()) { <small class="err">Please enter your name.</small> }</label>
+                <label class="field"><span>Phone number</span><input class="input" [class.invalid]="tried() && phoneBad()" name="phone" [(ngModel)]="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" maxlength="20"/>@if (tried() && phoneBad()) { <small class="err">Enter a valid phone number (7–15 digits).</small> }</label>
+                <label class="field"><span>Message</span><textarea class="textarea" name="message" [(ngModel)]="message" rows="3" maxlength="500"></textarea></label>
+                @if (formError()) { <p class="err fe">{{formError()}}</p> }
+                <button class="btn ember block" type="submit" [disabled]="sending()">@if (sending()) { <span class="spin"></span> Sending… } @else { <ec-icon name="chat" [size]="19"/> Contact owner }</button>
+              </form>
+            }
+
+            <div class="alt">
+              @if (h.ownerPhone) { <a class="btn ghost sm" [href]="'tel:' + h.ownerPhone"><ec-icon name="phone" [size]="16"/> Call</a>
+                <a class="btn ghost sm" [href]="wa(h)" target="_blank" rel="noopener"><ec-icon name="chat" [size]="16"/> WhatsApp</a> }
+            </div>
+            <div class="owner"><span class="av">{{(h.ownerName || 'E').charAt(0)}}</span><div><b>{{h.ownerName || 'EstateCraft Desk'}}</b><small>Listing owner · usually replies within a day</small></div></div>
+          </div>
+        </aside>
+      </div>
+
+      @if (similar().length) {
+        <section class="sim" appReveal>
+          <div class="sh"><h2>You might also like</h2><a routerLink="/homes" [queryParams]="{category: h.category}" class="btn ghost sm">See more</a></div>
+          <div class="simg">@for (s of similar(); track s.id) { <ec-card [p]="s"/> }</div>
+        </section>
+      }
+    </div>
+
+    <!-- mobile sticky action bar -->
+    <div class="mbar"><div><b>{{money(h.price)}}</b><small>{{unit(h)}}</small></div><a class="btn ember" href="#enquire" (click)="jump($event)">Contact owner</a></div>
+
+    <!-- ── lightbox ── -->
+    @if (lb() !== null) {
+      <div class="lb" role="dialog" aria-modal="true" aria-label="Photo gallery" (touchstart)="tx = $event.touches[0].clientX" (touchend)="swipeEnd($event)">
+        <div class="lbt"><span>{{lb()! + 1}} / {{imgs().length}}</span><button class="icon-btn x" (click)="closeLb()" aria-label="Close gallery"><ec-icon name="close" [size]="26"/></button></div>
+        <button class="nav l" (click)="step(-1)" aria-label="Previous photo"><ec-icon name="chevL" [size]="28"/></button>
+        <div class="stage" (click)="closeLb()">
+          @for (im of imgs(); track $index) { @if (near($index)) { <img class="big" [class.on]="$index === lb()" [src]="im" [alt]="h.title + ' photo ' + ($index + 1)" (click)="$event.stopPropagation()"/> } }
+        </div>
+        <button class="nav r" (click)="step(1)" aria-label="Next photo"><ec-icon name="chevR" [size]="28"/></button>
+        <div class="strip">@for (im of imgs(); track $index) { <button [class.on]="$index === lb()" (click)="lb.set($index)" [attr.aria-label]="'Go to photo ' + ($index + 1)"><img [src]="im" alt="" loading="lazy"/></button> }</div>
+      </div>
+    }
+  }
+  

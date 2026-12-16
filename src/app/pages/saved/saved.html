@@ -1,0 +1,13 @@
+  <section class="top"><div class="wrap"><span class="eyebrow">Your shortlist</span><h1 class="display">Saved homes</h1>
+    <p class="muted">{{favs.count() ? favs.count() + ' home' + (favs.count() === 1 ? '' : 's') + ' saved on this device' : 'Tap the heart on any home to keep it here.'}}</p></div></section>
+  <div class="wrap body">
+    @if (error()) {
+      <div class="state"><ec-icon name="alert" [size]="34"/><h3>Couldn’t load your saved homes</h3><p>{{error()}}</p><button class="btn" (click)="load()">Try again</button></div>
+    } @else if (loading()) {
+      <div class="g">@for (i of [1,2,3]; track i) { <ec-card-skeleton /> }</div>
+    } @else if (!visible().length) {
+      <div class="state"><ec-icon name="heart" [size]="38"/><h3>Nothing saved yet</h3><p>Browse homes and tap the heart to build your shortlist — we’ll keep it here for you.</p><a routerLink="/homes" class="btn ember">Browse homes</a></div>
+    } @else {
+      <div class="g">@for (p of visible(); track p.id; let i = $index) { <div class="cell" [style.--i]="i"><ec-card [p]="p"/></div> }</div>
+    }
+  </div>

@@ -1,0 +1,151 @@
+<a routerLink="/agent/enquiries" class="back"><ec-icon name="chevL" [size]="16"/> Enquiries</a>
+
+@if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+@if (!e() && !error()) { <div class="skrows"><div class="skel big"></div><div class="skel"></div><div class="skel"></div></div> }
+
+@if (e(); as q) {
+  <div class="ph"><div><h1>{{q.name}}</h1><p>Enquiry #{{q.id}} · received {{q.date}}</p></div>
+    <div class="actions"><span class="st {{tone(q.status)}} lg">{{q.status}}</span>
+      <a class="btn ghost" [href]="'tel:' + q.phone"><ec-icon name="phone" [size]="18"/> Call</a>
+      <a class="btn ember" [href]="wa(q.phone)" target="_blank" rel="noopener"><ec-icon name="chat" [size]="18"/> WhatsApp</a></div></div>
+
+  <!-- pipeline -->
+  <section class="panel flow">
+    <ol class="steps">
+      @for (s of pipeline; track s; let i = $index) {
+        <li><button [class.done]="i < step()" [class.cur]="i === step()" [disabled]="busy() === 'status'" (click)="setStatus(s)"><span class="n">@if (i < step()) { <ec-icon name="check" [size]="14" [stroke]="2.6"/> } @else { {{i + 1}} }</span>{{s}}</button></li>
+      }
+    </ol>
+    @if (q.status === 'Closed') { <p class="closed">This enquiry is closed. <button (click)="setStatus('Contacted')">Reopen</button></p> }
+    @else { <button class="closebtn" (click)="setStatus('Closed')">Customer not interested — close enquiry</button> }
+  </section>
+
+  <div class="grid">
+    <div class="main">
+      <!-- customer + property -->
+      <section class="panel two">
+        <div>
+          <h3>Customer</h3>
+          <dl class="kv one"><div><dt>Name</dt><dd>{{q.name}}</dd></div><div><dt>Phone</dt><dd><a [href]="'tel:' + q.phone">{{q.phone}}</a></dd></div>
+            <div><dt>Their message</dt><dd class="msg">{{q.message || '—'}}</dd></div></dl>
+        </div>
+        <div>
+          <h3>Property</h3>
+          <a class="prop" [routerLink]="['/agent/properties', q.propertyId]">
+            <span class="thumb"><ec-img [src]="q.propertyImage" [seed]="q.propertySeed" label="" alt=""/></span>
+            <span><b>{{q.propertyTitle}}</b><small>{{q.propertyLocation ? q.propertyLocation + ', ' : ''}}{{q.propertyCity}}</small><small>Listed at {{money(q.propertyPrice)}}/month · <span class="st {{tone(q.propertyStatus)}}">{{q.propertyStatus}}</span></small></span>
+          </a>
+          @if (q.landlordName || q.landlordPhone) { <p class="own"><ec-icon name="user" [size]="15"/> Owner: {{q.landlordName || '—'}} @if (q.landlordPhone) { · <a [href]="'tel:' + q.landlordPhone">{{q.landlordPhone}}</a> }</p> }
+        </div>
+      </section>
+
+      <!-- negotiation -->
+      <section class="panel">
+        <h3>Rent negotiation</h3>
+        <div class="rent">
+          <label class="field"><span>Customer offered (₹/month)</span><input class="input" type="number" min="0" name="offered" [(ngModel)]="offered" placeholder="e.g. 18000"/></label>
+          <label class="field"><span>Agreed rent (₹/month)</span><input class="input" type="number" min="0" name="agreed" [(ngModel)]="agreed" placeholder="e.g. 19000"/></label>
+          <button class="btn" (click)="saveRent()" [disabled]="busy() === 'rent'">@if (busy() === 'rent') { <span class="spin"></span> } Save rent</button>
+        </div>
+        <p class="hint">Listed price is {{money(q.propertyPrice)}}. Changes are saved in this enquiry’s history.</p>
+      </section>
+
+      <!-- visits -->
+      <section class="panel">
+        <h3>Property visits</h3>
+        @if (!visits().length) { <p class="muted">No visits scheduled yet.</p> }
+        <ul class="vl">
+          @for (v of visits(); track v.id) {
+            <li>
+              <span class="ic"><ec-icon name="calendar" [size]="20"/></span>
+              <div>
+                @if (reschedId() === v.id) { <div class="rs"><input class="input" type="datetime-local" [(ngModel)]="reschedAt" name="resched{{v.id}}"/><button class="btn sm ember" (click)="saveResched(v)">Save</button><button class="btn sm ghost" (click)="reschedId.set(0)">Cancel</button></div> }
+                @else { <b>{{when(v.scheduledFor)}}</b> }
+                @if (v.note) { <small>{{v.note}}</small> }
+              </div>
+              <select class="select ss" [ngModel]="v.status" (ngModelChange)="setVisit(v, $event)" [attr.aria-label]="'Visit status'">@for (s of visitStatuses(); track s) { <option [value]="s">{{s}}</option> }</select>
+              @if (v.status === 'Scheduled' && reschedId() !== v.id) { <button class="ibtn" (click)="startResched(v)" aria-label="Reschedule" title="Reschedule"><ec-icon name="edit" [size]="18"/></button> }
+            </li>
+          }
+        </ul>
+        <form class="addrow" (ngSubmit)="scheduleVisit()">
+          <label class="field"><span>Schedule a visit</span><input class="input" type="datetime-local" name="visitAt" [(ngModel)]="visitAt"/></label>
+          <label class="field"><span>Note <em>(optional)</em></span><input class="input" name="visitNote" [(ngModel)]="visitNote" maxlength="200" placeholder="e.g. Owner will open the gate"/></label>
+          <button class="btn ember" type="submit" [disabled]="busy() === 'visit'">@if (busy() === 'visit') { <span class="spin"></span> } <ec-icon name="plus" [size]="16"/> Schedule</button>
+        </form>
+      </section>
+
+      <!-- rental agreement -->
+      <section class="panel agr">
+        <div class="sh"><h3>Rental agreement</h3>
+          @if (enqAgr(); as a) { <span class="st {{tone(a.status)}}">{{a.status}}</span> }</div>
+        @if (!enqAgr()) {
+          <p class="muted">When the customer agrees, fix the rent and terms, get the agreement signed and upload the signed PDF. The admin checks it, and then you can send the approved copy to the customer.</p>
+          <button class="btn ember" (click)="startAgreement()"><ec-icon name="upload" [size]="18"/> Upload signed agreement</button>
+        } @else {
+          @let a = enqAgr()!;
+          <ol class="flow">
+            <li class="done"><ec-icon name="check" [size]="14"/> Signed PDF uploaded ({{a.reference}})</li>
+            <li [class.done]="a.status !== 'Pending Review' && a.status !== 'Rejected'" [class.bad]="a.status === 'Rejected'">@if (a.status === 'Rejected') { Admin asked for changes } @else { Admin approval }</li>
+            <li [class.done]="a.linkActive">Link sent to the customer</li>
+            <li [class.done]="a.status === 'Accepted'">Customer accepted</li>
+          </ol>
+          <div class="ba">
+            <button class="btn sm ember" (click)="viewing.set(a)">@if (a.status === 'Approved' || a.status === 'Accepted') { <ec-icon name="share" [size]="16"/> Send to customer } @else if (a.status === 'Rejected') { <ec-icon name="edit" [size]="16"/> Fix &amp; resubmit } @else { <ec-icon name="eye" [size]="16"/> View }</button>
+            @if ((a.status === 'Approved' || a.status === 'Accepted') && activeBooking(); as ab) { <button class="btn sm ghost" (click)="setBooking(ab, 'Completed')">Mark as rented</button> }
+          </div>
+        }
+      </section>
+
+      <!-- bookings -->
+      <section class="panel">
+        <div class="sh"><h3>Booking</h3>
+          @if (!openBooking() && !showBooking()) { <button class="btn sm ghost" (click)="showBooking.set(true)"><ec-icon name="plus" [size]="16"/> New booking request</button> }</div>
+        @if (!bookings().length && !showBooking()) { <p class="muted">No booking yet. Create a request once the customer agrees to take the home.</p> }
+        <ul class="bl">
+          @for (b of bookings(); track b.id) {
+            <li>
+              <div class="bh"><b>{{money(b.rent)}} / month</b><span class="st {{tone(b.status)}}">{{b.status}}</span></div>
+              <small>@if (b.advance) { Advance {{money(b.advance)}} · } @if (b.moveInDate) { Move-in {{when(b.moveInDate)}} · } Requested {{b.createdDate}}</small>
+              @if (b.note) { <small>{{b.note}}</small> }
+              <div class="ba">
+                @if (b.status === 'Requested') { <button class="btn sm ember" (click)="setBooking(b, 'Confirmed')">Confirm booking</button> }
+                @if (agr(b); as a) { <button class="st {{tone(a.status)}} chip" (click)="viewing.set(a)"><ec-icon name="file" [size]="13"/> Agreement: {{a.status}}</button> }
+                @else if (b.status === 'Requested' || b.status === 'Confirmed') { <button class="btn sm ghost" (click)="preparing.set(b)"><ec-icon name="upload" [size]="15"/> Prepare agreement</button> }
+                @if (b.status === 'Confirmed') { <button class="btn sm ember" (click)="markRented(b)">Mark as rented</button> }
+                @if (b.status === 'Requested' || b.status === 'Confirmed') { <button class="btn sm ghost" (click)="setBooking(b, 'Cancelled')">Cancel</button> }
+              </div>
+            </li>
+          }
+        </ul>
+        @if (showBooking()) {
+          <form class="bform" (ngSubmit)="createBooking()">
+            <label class="field"><span>Agreed rent (₹/month) *</span><input class="input" type="number" min="1" name="bkrent" [(ngModel)]="bk.rent"/></label>
+            <label class="field"><span>Advance received (₹)</span><input class="input" type="number" min="0" name="bkadv" [(ngModel)]="bk.advance"/></label>
+            <label class="field"><span>Move-in date</span><input class="input" type="date" name="bkmove" [(ngModel)]="bk.moveIn"/></label>
+            <label class="field"><span>Note</span><input class="input" name="bknote" [(ngModel)]="bk.note" maxlength="200"/></label>
+            <div class="bbtn"><button class="btn ghost" type="button" (click)="showBooking.set(false)">Cancel</button><button class="btn ember" type="submit" [disabled]="busy() === 'book'">@if (busy() === 'book') { <span class="spin"></span> } Create booking request</button></div>
+          </form>
+        }
+      </section>
+    </div>
+
+    <aside class="side">
+      <section class="panel">
+        <h3>Follow-up &amp; history</h3>
+        <form class="noteform" (ngSubmit)="addNote()">
+          <textarea class="textarea" rows="3" name="note" [(ngModel)]="note" maxlength="500" placeholder="Record what was discussed — customer interest, callback time, owner’s reply…"></textarea>
+          <button class="btn ember sm" type="submit" [disabled]="busy() === 'note' || !note.trim()">Add follow-up</button>
+        </form>
+        @if (!q.notes.length) { <p class="muted">Every status change, visit and note shows up here.</p> }
+        <ol class="log">
+          @for (n of q.notes; track $index) { <li><span class="pt"></span><div><p>{{n.text}}</p><small>{{n.date}} · {{n.byName || 'System'}}</small></div></li> }
+          <li><span class="pt first"></span><div><p>Customer enquired from the website</p><small>{{q.date}}</small></div></li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+}
+
+@if (preparing(); as b) { <ec-agreement-form [booking]="b" [agreement]="fixing()" (close)="preparing.set(null); fixing.set(null)" (saved)="saved($event)"/> }
+@if (viewing(); as a) { <ec-agreement-view [agreement]="a" role="agent" (close)="viewing.set(null)" (changed)="loadAgreements()" (edit)="startFix($event)"/> }

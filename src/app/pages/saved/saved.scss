@@ -1,0 +1,5 @@
+.top{padding:48px 0 30px;background:linear-gradient(180deg,var(--sand),var(--paper))}.top .eyebrow{margin-bottom:14px}.top p{margin-top:12px}
+  .body{padding-top:20px}.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:26px}
+  .cell{animation:cin .7s var(--ease) both;animation-delay:calc(var(--i)*60ms)}@keyframes cin{from{opacity:0;transform:translateY(24px)}}
+  .state{background:var(--sand);border-radius:var(--r-lg);padding:70px 20px;display:grid;justify-items:center;gap:10px;text-align:center;color:var(--ink-3)}.state h3{color:var(--ink);font-size:28px}.state ec-icon{color:var(--ember)}.state .btn{margin-top:10px}.state p{max-width:420px}
+  @media(max-width:700px){.g{grid-template-columns:1fr}}

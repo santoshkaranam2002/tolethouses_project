@@ -1,0 +1,87 @@
+<div class="scrim" (click)="close.emit()"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="Rental agreement">
+  <header><div><h2>{{a().reference}} <span class="st {{tone(a().status)}}">{{a().status}}</span></h2><p>{{a().propertyTitle}} · {{a().propertyLocation || a().propertyCity}}</p></div>
+    <button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+
+  <div class="body">
+    @if (a().status === 'Rejected') { <div class="callout bad"><ec-icon name="alert" [size]="20"/><div><b>Changes requested:</b> {{a().rejectionReason}}</div></div> }
+    @if (a().status === 'Pending Review' && role() === 'admin') { <div class="callout warn"><ec-icon name="clipboard" [size]="20"/><div>Check the PDF against the terms below. Approving adds an approval page and makes it available to the customer.</div></div> }
+    @if (a().status === 'Pending Review' && role() === 'agent') { <div class="callout warn"><ec-icon name="clock" [size]="20"/><div>Waiting for the admin to review it.</div></div> }
+    @if (a().status === 'Accepted') { <div class="callout ok"><ec-icon name="check" [size]="20"/><div><b>{{a().acceptedName}}</b> accepted this agreement on {{when(a().acceptedAt)}}.</div></div> }
+
+    <section class="card">
+      <h3>Customer</h3>
+      <dl><div><dt>Name</dt><dd>{{a().customerName}}</dd></div><div><dt>Phone</dt><dd><a [href]="'tel:' + a().customerPhone">{{a().customerPhone}}</a></dd></div>
+        @if (a().customerEmail) { <div><dt>E-mail</dt><dd>{{a().customerEmail}}</dd></div> }<div><dt>Agent</dt><dd>{{a().agentName}}</dd></div></dl>
+    </section>
+    <section class="card">
+      <h3>Agreed terms</h3>
+      <dl class="terms">
+        <div><dt>Monthly rent</dt><dd>{{money(a().rent)}}</dd></div><div><dt>Advance</dt><dd>{{money(a().advance)}}</dd></div>
+        <div><dt>Duration</dt><dd>{{a().durationMonths}} months</dd></div><div><dt>Starts</dt><dd>{{a().startDate}}</dd></div>
+        <div><dt>Maintenance</dt><dd>{{a().maintenance ? money(a().maintenance) + ' / month' : 'None'}}</dd></div><div><dt>Notice period</dt><dd>{{a().noticeDays}} days</dd></div>
+      </dl>
+      @if (a().termsNote) { <p class="note">{{a().termsNote}}</p> }
+    </section>
+
+    <section class="card">
+      <h3>Documents</h3>
+      <div class="file"><ec-icon name="file" [size]="24"/><div><b>Signed agreement (v{{a().version}})</b><small>{{a().originalName}} · {{size(a().fileSize)}}</small></div>
+        <button class="btn ghost sm" (click)="open('original')" [disabled]="!!busy()"><ec-icon name="eye" [size]="16"/> View</button></div>
+      @if (a().hasFinal) {
+        <div class="file ok"><ec-icon name="shield" [size]="24"/><div><b>Approved copy</b><small>With the approval page · approved {{when(a().approvedAt)}}</small></div>
+          <button class="btn ghost sm" (click)="open('final')" [disabled]="!!busy()"><ec-icon name="eye" [size]="16"/> View</button>
+          <button class="btn sm" (click)="save('final')" [disabled]="!!busy()"><ec-icon name="download" [size]="16"/> Download</button></div>
+      }
+    </section>
+
+    @if (a().status === 'Approved' || a().status === 'Accepted') {
+      @if (role() === 'agent') {
+        <section class="card">
+          <h3>Send to the customer</h3>
+          <p class="sub">The customer opens a private link and enters the <b>last 4 digits of their phone number</b> to view and download the PDF. The link works for 30 days.</p>
+          @if (a().linkActive && !link()) { <p class="sub ok"><ec-icon name="check" [size]="16"/> A link is active until {{when(a().linkExpires)}}{{a().downloadCount ? ' · downloaded ' + a().downloadCount + '×' : ''}}.</p> }
+          @if (link()) {
+            <div class="linkbox"><input class="input" readonly [value]="link()" (focus)="$any($event.target).select()" aria-label="Private link"/>
+              <button class="btn ember sm" (click)="copy()"><ec-icon [name]="copied() ? 'check' : 'layers'" [size]="16"/> {{copied() ? 'Copied' : 'Copy'}}</button></div>
+            @if (emailed()) { <p class="sub ok"><ec-icon name="check" [size]="16"/> E-mailed to {{a().customerEmail}}.</p> }
+            <div class="share"><a class="btn ghost sm" [href]="wa()" target="_blank" rel="noopener"><ec-icon name="chat" [size]="16"/> WhatsApp</a></div>
+            <p class="sub">Tell the customer to use the number they gave: ending <b>{{a().customerPhone.slice(-4)}}</b>.</p>
+          } @else {
+            <div class="share"><button class="btn ember sm" (click)="share()" [disabled]="!!busy()">@if (busy() === 'share') { <span class="spin"></span> } @else { <ec-icon name="share" [size]="16"/> } {{a().linkActive ? 'Create a new link' : 'Create customer link'}}</button>
+              @if (a().customerEmail) { <button class="btn ghost sm" (click)="share(true)" [disabled]="!!busy()"><ec-icon name="inbox" [size]="16"/> Create &amp; e-mail</button> }</div>
+          }
+        </section>
+      } @else {
+        <section class="card"><h3>Customer</h3><p class="sub">{{a().linkActive ? 'The agent shared a link (active until ' + when(a().linkExpires) + ')' : 'The agent has not shared it with the customer yet'}}{{a().downloadCount ? ' · downloaded ' + a().downloadCount + '×' : ''}}.</p></section>
+      }
+    }
+
+    <section class="card"><h3>History</h3><ec-history-list [entries]="history()"/></section>
+
+    @if (rejecting()) {
+      <section class="card"><label class="field"><span>Reason for the agent *</span><textarea class="textarea" rows="3" maxlength="500" name="reason" [(ngModel)]="reason" placeholder="What needs to change?"></textarea></label></section>
+    }
+    @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+  </div>
+
+  <footer>
+    @if (role() === 'admin' && a().status === 'Pending Review') {
+      @if (rejecting()) {
+        <button class="btn ghost" (click)="rejecting.set(false)">Back</button>
+        <button class="btn danger" (click)="decide('reject')" [disabled]="!!busy() || !reason.trim()">@if (busy() === 'reject') { <span class="spin"></span> } Send back to agent</button>
+      } @else {
+        <button class="btn ghost" (click)="rejecting.set(true)" [disabled]="!!busy()">Request changes</button>
+        <button class="btn ember" (click)="decide('approve')" [disabled]="!!busy()">@if (busy() === 'approve') { <span class="spin"></span> Approving… } @else { <ec-icon name="check" [size]="18"/> Approve }</button>
+      }
+    }
+    @if (role() === 'agent') {
+      @if (a().status === 'Pending Review' || a().status === 'Approved') { <button class="btn ghost" (click)="cancel()" [disabled]="!!busy()">Cancel agreement</button> }
+      @if (a().status === 'Rejected') {
+        <button class="btn ghost" (click)="cancel()" [disabled]="!!busy()">Cancel agreement</button>
+        <button class="btn ember" (click)="edit.emit(a())"><ec-icon name="edit" [size]="18"/> Fix &amp; resubmit</button>
+      }
+    }
+    @if (role() === 'admin' && a().status !== 'Pending Review') { <button class="btn" (click)="close.emit()">Close</button> }
+  </footer>
+</aside>

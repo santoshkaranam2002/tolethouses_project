@@ -1,0 +1,7 @@
+@if (svc.ask(); as a) {
+    <div class="scrim" (click)="svc.answer(false)"></div>
+    <div class="dlg" role="alertdialog" aria-modal="true" [attr.aria-label]="a.title">
+      <span class="ic" [class.danger]="a.danger"><ec-icon [name]="a.danger ? 'trash' : 'alert'" [size]="26"/></span>
+      <h3>{{a.title}}</h3><p>{{a.body}}</p>
+      <div class="b"><button class="btn ghost" (click)="svc.answer(false)">Cancel</button><button class="btn" [class.ember]="a.danger" (click)="svc.answer(true)">{{a.confirm}}</button></div>
+    </div>}

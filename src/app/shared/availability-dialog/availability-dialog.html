@@ -1,0 +1,22 @@
+<div class="scrim" (click)="close.emit()"></div>
+<div class="dlg" role="dialog" aria-modal="true" aria-label="Change availability">
+  <header><div><h2>Change availability</h2><p>{{property().title}} · now <b>{{property().expired ? 'Expired' : property().status}}</b></p></div>
+    <button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+
+  <div class="opts" role="radiogroup" aria-label="New status">
+    @if (property().expired) {
+      <button type="button" role="radio" [attr.aria-checked]="choice() === 'renew'" [class.on]="choice() === 'renew'" (click)="choice.set('renew')"><b>Renew listing</b><small>It’s still free — keep it live for another 60 days.</small></button>
+    }
+    @for (o of options(); track o.value) {
+      <button type="button" role="radio" [attr.aria-checked]="choice() === o.value" [class.on]="choice() === o.value" (click)="choice.set(o.value)"><b>{{o.label}}</b><small>{{o.hint}}</small></button>
+    }
+  </div>
+
+  @if (needsApproval()) { <div class="callout warn"><ec-icon name="alert" [size]="20"/><div>This home was {{property().status.toLowerCase()}}. To show it again the admin has to verify and approve it first — this sends a reopen request.</div></div> }
+
+  <label class="field"><span>Note <em>(optional — saved in the history)</em></span><input class="input" name="note" [(ngModel)]="note" maxlength="300" placeholder="e.g. Customer paid the advance"/></label>
+  @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+
+  <footer><button class="btn ghost" (click)="close.emit()">Cancel</button>
+    <button class="btn ember" (click)="save()" [disabled]="!choice() || saving()">@if (saving()) { <span class="spin"></span> Saving… } @else { {{needsApproval() ? 'Send reopen request' : 'Save'}} }</button></footer>
+</div>

@@ -1,0 +1,11 @@
+@use '../../shared/staff-shared';
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:20px;display:grid;gap:4px;transition:all .4s var(--ease);animation:pagein .6s var(--ease) both;animation-delay:calc(var(--i)*60ms)}.stat:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .si{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;margin-bottom:10px;background:var(--sand)}.si.a{background:#fbe7c4;color:#8a5a10}.si.b{background:#d9f3e8;color:#0b6b52}.si.c{background:#e1ecf8;color:#1d4f86}.si.d{background:#fde2dc;color:#a22a18}.si.e{background:#efe3fa;color:#5d33a0}
+  .stat b{font-family:var(--font-display);font-size:38px;font-weight:600;line-height:1}.sk{display:block;height:34px;width:60px}.stat small{color:var(--ink-3)}
+  .two{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.panel h3{font-size:24px;margin-bottom:18px}.sh{display:flex;justify-content:space-between;align-items:baseline}.lnk{color:var(--ember);font-weight:700;font-size:14px}
+  .bars{display:grid;gap:14px}.bar{display:grid;grid-template-columns:190px 1fr 34px;gap:14px;align-items:center}.bl{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14.5px}.bl ec-icon{color:var(--ember)}
+  .bt{height:10px;background:var(--sand);border-radius:99px;overflow:hidden}.bt i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--ember));border-radius:99px;transition:width 1.2s var(--ease)}.bar b{text-align:right}
+  .rec{list-style:none;padding:0;margin:0;display:grid;gap:4px}.rec li{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--line)}.rec li:last-child{border:0}.rec div{flex:1;min-width:0}.rec b{display:block}.rec small{color:var(--ink-3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .av{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:700;font-family:var(--font-display);flex:none}
+  @media(max-width:900px){.two{grid-template-columns:1fr}.bar{grid-template-columns:150px 1fr 30px}}@media(max-width:480px){.bar{grid-template-columns:1fr 30px}.bt{grid-column:1/-1;order:3}}

@@ -1,0 +1,4 @@
+@use '../../shared/staff-shared';
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pills button{padding:9px 16px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:14px;transition:all .25s}.pills button:hover{border-color:var(--ink)}.pills button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pills small{opacity:.6;margin-left:3px}
+  .sm{display:block;color:var(--ink-3);font-size:13px}.sm a{color:var(--sea);font-weight:600}.pl{font-weight:600}.pl:hover{color:var(--ember)}.msg{max-width:280px;color:var(--ink-2)}.ss{min-height:40px;border-radius:99px;font-weight:600;min-width:160px;font-size:14px}.acts{white-space:nowrap;text-align:right}tr.busy{opacity:.5;pointer-events:none}
+  @media(max-width:760px){.acts{text-align:left}.msg{max-width:none}}

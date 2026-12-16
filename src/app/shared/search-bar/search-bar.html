@@ -1,0 +1,36 @@
+  <form class="sb" (ngSubmit)="go()">
+    <div class="tabs" role="tablist" aria-label="Property type">
+      <button type="button" role="tab" [class.on]="cat() === ''" (click)="cat.set('')">All</button>
+      @for (c of meta.categories(); track c.key) {
+        <button type="button" role="tab" [class.on]="cat() === c.key" (click)="cat.set(c.key)"><ec-icon [name]="icons[c.key]" [size]="16"/><span>{{c.short}}</span></button>
+      }
+    </div>
+    <div class="row">
+      <label class="f"><span><ec-icon name="pin" [size]="15"/> City</span>
+        <select class="sel" name="city" [ngModel]="city()" (ngModelChange)="city.set($event); area.set('')">
+          <option value="">All cities</option>
+          @for (c of meta.cities(); track c.id) { <option [value]="c.name">{{c.name}}</option> }
+        </select></label>
+      <label class="f"><span><ec-icon name="compass" [size]="15"/> Locality</span>
+        <select class="sel" name="area" [ngModel]="area()" (ngModelChange)="area.set($event)" [disabled]="!areas().length">
+          <option value="">{{areas().length ? 'Any locality' : 'Pick a city first'}}</option>
+          @for (a of areas(); track a) { <option [value]="a">{{a}}</option> }
+        </select></label>
+      <label class="f"><span><ec-icon name="layers" [size]="15"/> Monthly budget</span>
+        <select class="sel" name="budget" [ngModel]="budget()" (ngModelChange)="budget.set($event)">
+          @for (b of budgets; track b.id) { <option [value]="b.id">{{b.label}}</option> }
+        </select></label>
+      <button class="btn ember go" type="submit"><ec-icon name="search" [size]="20"/> <span>Search homes</span></button>
+    </div>
+    <div class="extra">
+      <button type="button" class="near" (click)="nearby()" [disabled]="locating()">
+        @if (locating()) { <span class="spin"></span> Finding you… } @else { <ec-icon name="locate" [size]="17"/> Homes near me }
+      </button>
+      @if (recent.list().length) {
+        <span class="rl"><ec-icon name="clock" [size]="15"/> Recent</span>
+        @for (r of recent.list(); track r.label; let i = $index) {
+          <span class="rc"><button type="button" (click)="openRecent(r)">{{r.label}}</button><button type="button" class="x" (click)="recent.remove(i)" [attr.aria-label]="'Remove ' + r.label"><ec-icon name="close" [size]="12"/></button></span>
+        }
+      }
+    </div>
+  </form>

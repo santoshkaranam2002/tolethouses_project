@@ -1,0 +1,35 @@
+<div class="ph"><div><h1>Agents</h1><p>{{totals().agents}} agent{{totals().agents === 1 ? '' : 's'}} · {{totals().active}} active · {{totals().live}} live listings · {{totals().pending}} waiting for approval.</p></div>
+  <button class="btn ember" (click)="form.set(null)"><ec-icon name="plus" [size]="18"/> Add agent</button></div>
+
+<div class="tools"><input class="input grow" type="search" placeholder="Search by name, email or phone…" [ngModel]="q()" (ngModelChange)="q.set($event)" aria-label="Search agents"/></div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !items()!.length) { <div class="empty"><ec-icon name="users" [size]="34"/><h3>No agents yet</h3><p>Create an agent account and give them their login details.</p><button class="btn ember" (click)="form.set(null)"><ec-icon name="plus" [size]="18"/> Add agent</button></div> }
+  @else if (items()) {
+    <div class="scroll"><table class="tbl rt">
+      <thead><tr><th>Agent</th><th>Account</th><th>Properties</th><th>Rented</th><th>Enquiries</th><th>Visits</th><th>Bookings</th><th>Last activity</th><th></th></tr></thead>
+      <tbody>
+        @for (a of shown(); track a.id) {
+          <tr [class.busy]="busyId() === a.id" [class.off]="!a.active">
+            <td><div class="who"><span class="av">{{a.name.charAt(0)}}</span><div><b>{{a.name}}</b><small class="sm">{{a.email}}</small><small class="sm">{{a.phone || 'No phone'}}</small></div></div></td>
+            <td data-l="Account"><button class="st tog" [class.ok]="a.active" [class.bad]="!a.active" (click)="toggle(a)" [title]="a.active ? 'Click to deactivate' : 'Click to activate'">{{a.active ? 'Active' : 'Deactivated'}}</button></td>
+            <td data-l="Properties"><b>{{a.properties}}</b><small class="sm">{{a.live}} live · {{a.pending}} pending · {{a.rejected}} rejected</small></td>
+            <td data-l="Rented"><b>{{a.rented}}</b>@if (a.booked) { <small class="sm">{{a.booked}} booked</small> }</td>
+            <td data-l="Enquiries"><b>{{a.enquiries}}</b>@if (a.newEnquiries) { <small class="sm new">{{a.newEnquiries}} new</small> }</td>
+            <td data-l="Visits"><b>{{a.visits}}</b><small class="sm">scheduled</small></td>
+            <td data-l="Bookings"><b>{{a.bookings}}</b><small class="sm">{{a.confirmedBookings}} confirmed</small></td>
+            <td data-l="Last activity">{{a.lastActivity || '—'}}</td>
+            <td class="acts">
+              <a class="ibtn" [routerLink]="['/admin/properties']" [queryParams]="{agent: a.id}" aria-label="View properties" title="View properties"><ec-icon name="home" [size]="18"/></a>
+              <button class="ibtn" (click)="form.set(a)" aria-label="Edit or reset password" title="Edit / reset password"><ec-icon name="edit" [size]="18"/></button>
+              <button class="ibtn del" (click)="remove(a)" aria-label="Delete" title="Delete"><ec-icon name="trash" [size]="18"/></button>
+            </td>
+          </tr>
+        }
+      </tbody></table></div>
+  }
+</section>
+
+@if (form() !== undefined) { <ec-agent-form [agent]="form() ?? null" (close)="form.set(undefined)" (saved)="load()"/> }

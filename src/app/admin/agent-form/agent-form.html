@@ -1,0 +1,27 @@
+<div class="scrim" (click)="close.emit()"></div>
+<aside class="drawer" role="dialog" aria-modal="true" [attr.aria-label]="edit() ? 'Edit agent' : 'Add agent'">
+  <header><h2>{{creds() ? 'Login details ready' : edit() ? 'Edit agent' : 'Add an agent'}}</h2><button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+
+  @if (creds(); as c) {
+    <div class="body">
+      <div class="callout ok"><ec-icon name="check" [size]="20"/><div><b>{{c.name}} can log in now.</b> Share these details with them — the password is shown only here, so copy it before you close this window.</div></div>
+      <pre class="creds">{{text()}}</pre>
+      <div class="share"><button class="btn ember" (click)="copy()"><ec-icon [name]="copied() ? 'check' : 'layers'" [size]="18"/> {{copied() ? 'Copied' : 'Copy login details'}}</button>
+        @if (wa()) { <a class="btn ghost" [href]="wa()" target="_blank" rel="noopener"><ec-icon name="chat" [size]="18"/> Send on WhatsApp</a> }</div>
+    </div>
+    <footer><button class="btn" (click)="close.emit()">Done</button></footer>
+  } @else {
+    <form (ngSubmit)="save()" novalidate>
+      <div class="body">
+        <label class="field"><span>Full name *</span><input class="input" name="name" [(ngModel)]="f.name" maxlength="150" autocomplete="off" placeholder="Agent’s name"/></label>
+        <label class="field"><span>Email * <em>(the agent logs in with this)</em></span><input class="input" name="email" type="email" [(ngModel)]="f.email" autocomplete="off" placeholder="agent@example.com"/></label>
+        <label class="field"><span>Phone <em>(shown to customers on the agent’s listings)</em></span><input class="input" name="phone" type="tel" [(ngModel)]="f.phone" maxlength="20" autocomplete="off" placeholder="+91 98765 43210"/></label>
+        <div class="field"><span>{{edit() ? 'New password (leave empty to keep the current one)' : 'Password *'}}</span>
+          <div class="pw"><input class="input" name="password" [type]="show() ? 'text' : 'password'" [(ngModel)]="f.password" autocomplete="new-password" placeholder="At least 6 characters"/>
+            <button type="button" class="btn ghost sm" (click)="generate()"><ec-icon name="sparkles" [size]="16"/> Generate</button></div></div>
+        @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+      </div>
+      <footer><button type="button" class="btn ghost" (click)="close.emit()">Cancel</button><button class="btn ember" type="submit" [disabled]="saving()">@if (saving()) { <span class="spin"></span> Saving… } @else { {{edit() ? 'Save changes' : 'Create agent'}} }</button></footer>
+    </form>
+  }
+</aside>

@@ -1,0 +1,27 @@
+<div class="ph"><div><h1>Enquiries</h1><p>{{items() ? items()!.length : '…'}} from customers on your properties · contact them, visit, negotiate and book.</p></div></div>
+<div class="tools">
+  <div class="pills" role="tablist">
+    <button [class.on]="!filter()" (click)="filter.set('')">All <small>{{items()?.length ?? 0}}</small></button>
+    @for (s of statuses(); track s) { <button [class.on]="filter() === s" (click)="filter.set(s)">{{s}} <small>{{count(s)}}</small></button> }
+  </div>
+</div>
+<div class="tools"><input class="input grow" type="search" placeholder="Search name, phone or property…" [ngModel]="q()" (ngModelChange)="q.set($event)" aria-label="Search enquiries"/></div>
+
+<section class="panel">
+  @if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+  @if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3,4]; track i) { <div class="skel"></div> }</div> }
+  @else if (items() && !shown().length) { <div class="empty"><ec-icon name="inbox" [size]="34"/><p>No enquiries {{filter() || q() ? 'match this view' : 'yet — they appear here when customers contact you from the website'}}.</p></div> }
+  @else if (items()) {
+    <div class="scroll"><table class="tbl rt"><thead><tr><th>Customer</th><th>Property</th><th>Message</th><th>Rent</th><th>Status</th><th></th></tr></thead><tbody>
+      @for (e of shown(); track e.id) {
+        <tr [class.busy]="busyId() === e.id">
+          <td><a class="who" [routerLink]="['/agent/enquiries', e.id]"><b>{{e.name}}</b></a><small class="sm"><a [href]="'tel:' + e.phone">{{e.phone}}</a> · {{e.date}}</small></td>
+          <td data-l="Property"><a class="pl" [routerLink]="['/agent/properties', e.propertyId]">{{e.propertyTitle}}</a><small class="sm">{{money(e.propertyPrice)}} listed</small></td>
+          <td data-l="Message" class="msg">{{e.message || '—'}}@if (e.visitDate) { <small class="sm vis"><ec-icon name="calendar" [size]="13"/> {{when(e.visitDate)}}</small> }</td>
+          <td data-l="Rent">@if (e.agreedRent) { <b>{{money(e.agreedRent)}}</b><small class="sm">agreed</small> } @else if (e.offeredRent) { <b>{{money(e.offeredRent)}}</b><small class="sm">offered</small> } @else { — }</td>
+          <td data-l="Status"><select class="select ss" [ngModel]="e.status" (ngModelChange)="setStatus(e, $event)" [attr.aria-label]="'Status for ' + e.name">@for (s of statuses(); track s) { <option [value]="s">{{s}}</option> }</select></td>
+          <td class="acts"><a class="ibtn" [routerLink]="['/agent/enquiries', e.id]" aria-label="Open enquiry" title="Open"><ec-icon name="eye" [size]="18"/></a><a class="ibtn" [href]="'tel:' + e.phone" aria-label="Call" title="Call"><ec-icon name="phone" [size]="18"/></a><button class="ibtn del" (click)="remove(e)" aria-label="Delete"><ec-icon name="trash" [size]="18"/></button></td>
+        </tr>
+      }</tbody></table></div>
+  }
+</section>

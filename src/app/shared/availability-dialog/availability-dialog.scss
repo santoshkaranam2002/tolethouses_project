@@ -1,0 +1,9 @@
+.scrim{position:fixed;inset:0;background:rgba(16,26,43,.55);z-index:600;backdrop-filter:blur(3px);animation:f .25s}
+.dlg{position:fixed;z-index:610;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;background:#fff;border-radius:26px;padding:26px;box-shadow:var(--shadow-lg);animation:p .35s var(--ease);display:grid;gap:16px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}h2{font-size:26px}header p{color:var(--ink-3);margin:4px 0 0}
+.opts{display:grid;gap:8px}.opts button{text-align:left;display:grid;gap:2px;padding:12px 16px;border-radius:16px;border:1.5px solid var(--line);transition:all .2s}.opts button:hover{border-color:var(--ink)}.opts button.on{border-color:var(--ember);background:#fff7f3;box-shadow:0 0 0 3px rgba(226,85,45,.12)}.opts small{color:var(--ink-3)}
+em{font-style:normal;font-weight:400;color:var(--mute)}
+.callout{display:flex;gap:12px;border-radius:16px;padding:12px 14px;background:var(--gold-soft);color:#7a5010;font-size:14px;line-height:1.5}.callout ec-icon{flex:none}
+.errbox{display:flex;gap:10px;background:#fdeae6;color:#8f2415;border-radius:14px;padding:12px 14px;margin:0}
+footer{display:flex;justify-content:flex-end;gap:10px}
+@keyframes f{from{opacity:0}}@keyframes p{from{opacity:0;transform:translate(-50%,-46%) scale(.95)}}

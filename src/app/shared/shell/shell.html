@@ -1,0 +1,89 @@
+  <header class="nav" [class.scrolled]="scrolled()" [class.hide]="hidden()">
+    <div class="wrap bar">
+      <a routerLink="/" class="brand" aria-label="EstateCraft home"><ec-logo /></a>
+
+      <nav class="links" aria-label="Main">
+        <a routerLink="/homes" routerLinkActive="on" [routerLinkActiveOptions]="{exact:true}">All homes</a>
+        <div class="dd" (mouseenter)="menu.set(true)" (mouseleave)="menu.set(false)">
+          <button class="ddbtn" [class.on]="menu()" (click)="menu.set(true); $event.stopPropagation()" aria-haspopup="true" [attr.aria-expanded]="menu()">Browse by type <ec-icon name="chevD" [size]="15"/></button>
+          @if (menu()) {
+            <div class="panel">
+              @for (c of meta.categories(); track c.key) {
+                <a [routerLink]="['/homes']" [queryParams]="{category: c.key}" (click)="menu.set(false)">
+                  <span class="ic"><ec-icon [name]="icon[c.key]" [size]="20"/></span>
+                  <span><b>{{c.label}}</b><small>{{c.blurb}}</small></span>
+                </a>
+              }
+            </div>
+          }
+        </div>
+        <a routerLink="/saved" routerLinkActive="on">Saved @if (favs.count()) { <i class="badge">{{favs.count()}}</i> }</a>
+      </nav>
+
+      <div class="right">
+        @if (auth.loggedIn()) {
+          <div class="dd" (mouseenter)="umenu.set(true)" (mouseleave)="umenu.set(false)">
+            <button class="avatar" (click)="umenu.set(true); $event.stopPropagation()" [attr.aria-label]="'Account menu for ' + auth.user()!.name">{{initial()}}</button>
+            @if (umenu()) {
+              <div class="panel user">
+                <div class="who"><b>{{auth.user()!.name}}</b><small>{{auth.user()!.email}}</small></div>
+                <a [routerLink]="auth.homeUrl()" (click)="umenu.set(false)"><ec-icon name="dash" [size]="18"/> {{auth.isAdmin() ? 'Admin console' : 'Agent dashboard'}}</a>
+                <a routerLink="/saved" (click)="umenu.set(false)"><ec-icon name="heart" [size]="18"/> Saved homes</a>
+                <button (click)="umenu.set(false); auth.logout()"><ec-icon name="logout" [size]="18"/> Log out</button>
+              </div>
+            }
+          </div>
+        } @else {
+          <a routerLink="/login" class="btn sm">Agent login</a>
+        }
+        <button class="icon-btn burger" (click)="open.set(true)" aria-label="Open menu"><ec-icon name="menu" [size]="24"/></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- mobile full-screen menu -->
+  <div class="sheet" [class.open]="open()" [attr.inert]="open() ? null : ''">
+    <div class="sh-top"><ec-logo /><button class="icon-btn" (click)="open.set(false)" aria-label="Close menu"><ec-icon name="close" [size]="24"/></button></div>
+    <div class="sh-body">
+      <a routerLink="/homes" class="big" (click)="open.set(false)">All homes</a>
+      @for (c of meta.categories(); track c.key) {
+        <a [routerLink]="['/homes']" [queryParams]="{category:c.key}" class="row" (click)="open.set(false)"><ec-icon [name]="icon[c.key]" [size]="22"/> {{c.label}} <small>{{c.count}}</small></a>
+      }
+      <a routerLink="/saved" class="big" (click)="open.set(false)">Saved homes @if (favs.count()) { <i class="badge">{{favs.count()}}</i> }</a>
+      @if (auth.loggedIn()) {
+        <a [routerLink]="auth.homeUrl()" class="big" (click)="open.set(false)">{{auth.isAdmin() ? 'Admin console' : 'Agent dashboard'}}</a>
+        <button class="big" (click)="open.set(false); auth.logout()">Log out</button>
+      } @else {
+        <div class="sh-cta"><a routerLink="/login" class="btn ember" (click)="open.set(false)">Agent login</a></div>
+      }
+    </div>
+  </div>
+
+  <main class="page"><router-outlet /></main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="ftop">
+        <div class="fbrand"><ec-logo [dark]="true" [size]="34"/><p>Rent a place that feels like home. Hand-checked listings across Visakhapatnam — and more cities soon.</p></div>
+        <div class="fcol"><h5>Browse</h5>@for (c of meta.categories(); track c.key) { <a [routerLink]="['/homes']" [queryParams]="{category:c.key}">{{c.label}}</a> }</div>
+        <div class="fcol"><h5>Cities</h5>@for (c of meta.cities(); track c.id) { <a [routerLink]="['/homes']" [queryParams]="{city:c.name}">{{c.name}}</a> }
+          <span class="soon">More cities coming soon</span></div>
+        <div class="fcol"><h5>Agents</h5>
+          <a routerLink="/saved">Saved homes</a>
+          @if (auth.loggedIn()) { <a [routerLink]="auth.homeUrl()">{{auth.isAdmin() ? 'Admin console' : 'Agent dashboard'}}</a> }
+          @else { <a routerLink="/login">Agent login</a> }
+        </div>
+      </div>
+      <div class="fbot"><span>© {{year}} EstateCraft. All rights reserved.</span><span>Made for Vizag, built to grow.</span></div>
+    </div>
+  </footer>
+
+  <!-- mobile bottom tabs -->
+  <nav class="tabs" aria-label="Quick navigation">
+    <a routerLink="/" routerLinkActive="on" [routerLinkActiveOptions]="{exact:true}"><ec-icon name="home" [size]="22"/><span>Home</span></a>
+    <a routerLink="/homes" routerLinkActive="on" [routerLinkActiveOptions]="{exact:true}"><ec-icon name="search" [size]="22"/><span>Search</span></a>
+    <a routerLink="/saved" routerLinkActive="on"><span class="ti"><ec-icon name="heart" [size]="22"/>@if (favs.count()) { <i class="badge">{{favs.count()}}</i> }</span><span>Saved</span></a>
+    @if (auth.loggedIn()) { <a [routerLink]="auth.homeUrl()" routerLinkActive="on"><ec-icon name="dash" [size]="22"/><span>{{auth.isAdmin() ? 'Admin' : 'Dashboard'}}</span></a> }
+    @else { <a routerLink="/login" routerLinkActive="on"><ec-icon name="user" [size]="22"/><span>Agent login</span></a> }
+  </nav>
+  

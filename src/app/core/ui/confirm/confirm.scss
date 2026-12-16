@@ -1,0 +1,5 @@
+.scrim{position:fixed;inset:0;background:rgba(16,26,43,.55);z-index:600;backdrop-filter:blur(3px);animation:f .25s}
+  .dlg{position:fixed;z-index:610;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));background:#fff;border-radius:26px;padding:30px;text-align:center;box-shadow:var(--shadow-lg);animation:p .35s var(--ease);display:grid;gap:10px;justify-items:center}
+  .ic{width:60px;height:60px;border-radius:50%;background:var(--gold-soft);color:#8a5a10;display:grid;place-items:center}.ic.danger{background:#fde2dc;color:var(--bad)}
+  h3{font-size:26px}p{color:var(--ink-3)}.b{display:flex;gap:10px;margin-top:10px;width:100%}.b .btn{flex:1}
+  @keyframes f{from{opacity:0}}@keyframes p{from{opacity:0;transform:translate(-50%,-46%) scale(.95)}}

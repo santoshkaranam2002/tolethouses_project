@@ -1,0 +1,14 @@
+@if (!entries().length) { <p class="none">No activity yet.</p> }
+<ol>
+  @for (h of entries(); track $index) {
+    <li>
+      <span class="pt"></span>
+      <div>
+        <b>{{h.action}}</b>
+        @if (h.to && h.from !== h.to) { <span class="mv">@if (h.from) { <span class="st {{tone(h.from)}}">{{h.from}}</span> → } <span class="st {{tone(h.to)}}">{{h.to}}</span></span> }
+        @if (h.note) { <p>{{h.note}}</p> }
+        <small>{{h.date}} · {{h.byName || 'System'}}</small>
+      </div>
+    </li>
+  }
+</ol>

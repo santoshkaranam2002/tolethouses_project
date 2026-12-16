@@ -1,0 +1,15 @@
+@use '../../shared/staff-shared';
+.back{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:14px;margin:0 0 14px -8px;padding:8px 14px 8px 8px;border-radius:99px}.back:hover{background:#fff}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.st.lg{font-size:13.5px;padding:8px 16px}
+.callout{margin-bottom:18px}.callout a{font-weight:700;text-decoration:underline}.fix{margin-top:10px}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:18px;align-items:start}.main,.side{display:grid;gap:18px}
+h3{font-size:22px;margin-bottom:14px}h3 small{font-family:var(--font-ui);font-size:13px;color:var(--mute);font-weight:500}h4{margin:20px 0 8px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.gal{display:flex;flex-direction:column;gap:10px}.gal>*{flex:none}.hero{aspect-ratio:16/10;border-radius:18px;overflow:hidden;background:var(--sand)}.hero{position:relative;width:100%}.hero ec-img{position:absolute;inset:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.thumbs button{aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:2px solid transparent;opacity:.75;transition:all .2s}.thumbs button.on{border-color:var(--ember);opacity:1}.thumbs ec-img{height:100%}
+.desc{margin:0;white-space:pre-line;line-height:1.6;color:var(--ink-2)}.chips{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--ink-3);margin:0}.tiny{font-size:13px;margin-top:12px}.kv.one{grid-template-columns:1fr}.kv a{color:var(--sea)}
+.sh{display:flex;justify-content:space-between;align-items:baseline}.lnk{color:var(--ember);font-weight:700;font-size:14px}
+.enq{list-style:none;margin:0;padding:0;display:grid}.enq li a{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px dashed var(--line)}.enq li:last-child a{border:0}.enq li a:hover b{color:var(--ember)}.enq div{flex:1;min-width:0}.enq b{display:block}.enq small{color:var(--ink-3)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-weight:700;font-family:var(--font-display);flex:none}
+.danger{color:var(--bad)}
+@media(max-width:960px){.grid{grid-template-columns:1fr}}

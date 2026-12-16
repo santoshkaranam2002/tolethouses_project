@@ -1,0 +1,56 @@
+<div class="scrim" (click)="close.emit()"></div>
+<aside class="drawer" role="dialog" aria-modal="true" aria-label="Review property">
+  @let h = property();
+  <header><div><h2>{{h.title}}</h2><p>{{h.location ? h.location + ', ' : ''}}{{h.city}} · {{money(h.price)}}/month</p></div>
+    <button class="icon-btn" (click)="close.emit()" aria-label="Close"><ec-icon name="close" [size]="22"/></button></header>
+
+  <div class="body">
+    <div class="state">
+      <span class="st {{tone(h.approvalStatus)}}">{{h.approvalStatus}}</span>
+      <span class="st {{tone(h.expired ? 'Expired' : h.status)}}">{{h.expired ? 'Expired' : h.status}}</span>
+      @if (reopen()) { <span class="st vio">Reopen request</span> }
+      @if (h.live) { <a class="pub" [routerLink]="['/homes', h.id]" target="_blank">View on website</a> }
+    </div>
+    @if (h.approvalStatus === 'Rejected' && h.rejectionReason) { <div class="callout bad"><ec-icon name="alert" [size]="20"/><div><b>Rejected:</b> {{h.rejectionReason}}</div></div> }
+    @if (reopen()) { <div class="callout warn"><ec-icon name="alert" [size]="20"/><div>The agent says this home is free again after being {{h.history[0].from.toLowerCase() || 'closed'}}. Please verify before approving. {{h.history[0].note}}</div></div> }
+
+    <div class="hero"><ec-img [src]="h.images[photo()]" [seed]="h.id" label="" [alt]="h.title" [eager]="true"/></div>
+    @if (h.images.length > 1) { <div class="thumbs">@for (u of h.images; track u; let i = $index) { <button [class.on]="i === photo()" (click)="photo.set(i)" [attr.aria-label]="'Photo ' + (i + 1)"><ec-img [src]="u" [seed]="h.id" label="" alt=""/></button> }</div> }
+    @else if (!h.images.length) { <p class="muted">No photos were uploaded.</p> }
+
+    <h4>Details</h4>
+    <dl class="kv">
+      <div><dt>Type</dt><dd>{{h.categoryLabel}}</dd></div><div><dt>Monthly rent</dt><dd>{{money(h.price)}}</dd></div>
+      <div><dt>Bedrooms</dt><dd>{{h.beds}}</dd></div><div><dt>Bathrooms</dt><dd>{{h.baths}}</dd></div>
+      <div><dt>Area</dt><dd>{{h.area}} sq ft</dd></div><div><dt>Floor</dt><dd>{{h.floor}}</dd></div>
+      <div><dt>Furnishing</dt><dd>{{h.furnishing}}</dd></div><div><dt>Added on</dt><dd>{{h.createdDate}}</dd></div>
+    </dl>
+    @if (h.description) { <p class="desc">{{h.description}}</p> }
+    @if (h.amenities.length) { <div class="chips">@for (a of h.amenities; track a) { <span class="chip">{{a}}</span> }</div> }
+
+    <h4>Agent</h4>
+    <dl class="kv"><div><dt>Name</dt><dd>{{h.agentName}}</dd></div><div><dt>Phone</dt><dd>{{h.ownerPhone || '—'}}</dd></div><div><dt>Email</dt><dd>{{h.ownerEmail || '—'}}</dd></div></dl>
+    <h4>Property owner</h4>
+    <dl class="kv"><div><dt>Name</dt><dd>{{h.landlordName || '—'}}</dd></div><div><dt>Phone</dt><dd>{{h.landlordPhone || '—'}}</dd></div></dl>
+
+    <h4>Activity history</h4>
+    <ec-history-list [entries]="h.history"/>
+
+    @if (rejecting()) {
+      <label class="field reject"><span>Reason for rejection <em>(the agent will see this)</em></span>
+        <textarea class="textarea" rows="3" name="reason" [(ngModel)]="reason" maxlength="500" placeholder="e.g. Photos are blurry — please add clear photos of every room."></textarea></label>
+    }
+    @if (error()) { <p class="errbox" role="alert"><ec-icon name="alert" [size]="18"/> {{error()}}</p> }
+  </div>
+
+  <footer>
+    @if (rejecting()) {
+      <button class="btn ghost" (click)="rejecting.set(false)">Back</button>
+      <button class="btn bad" (click)="decide('reject')" [disabled]="busy() === 'reject'">@if (busy() === 'reject') { <span class="spin"></span> } Reject property</button>
+    } @else {
+      <button class="btn ghost" (click)="close.emit()">Close</button>
+      @if (h.approvalStatus !== 'Rejected') { <button class="btn ghost danger" (click)="rejecting.set(true)"><ec-icon name="close" [size]="16"/> Reject</button> }
+      @if (h.approvalStatus !== 'Approved') { <button class="btn ember" (click)="decide('approve')" [disabled]="busy() === 'approve'">@if (busy() === 'approve') { <span class="spin"></span> } <ec-icon name="check" [size]="18"/> Approve &amp; publish</button> }
+    }
+  </footer>
+</aside>

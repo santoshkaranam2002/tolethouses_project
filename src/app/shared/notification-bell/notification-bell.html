@@ -1,0 +1,16 @@
+<button class="icon-btn bell" (click)="toggle(); $event.stopPropagation()" [attr.aria-label]="'Notifications' + (unread() ? ', ' + unread() + ' unread' : '')" aria-haspopup="true" [attr.aria-expanded]="open()">
+  <ec-icon name="bell" [size]="20"/>
+  @if (unread()) { <i class="badge">{{unread() > 9 ? '9+' : unread()}}</i> }
+</button>
+@if (open()) {
+  <div class="drop" role="menu">
+    <div class="top"><b>Notifications</b>@if (unread()) { <button (click)="readAll()">Mark all read</button> }</div>
+    @if (!items().length) { <p class="none">You’re all caught up.</p> }
+    <ul>
+      @for (n of items(); track n.id) {
+        <li><button [class.unread]="!n.read" (click)="go(n)"><span class="dot"></span><span class="tx"><b>{{n.title}}</b>@if (n.message) { <small>{{n.message}}</small> }<em>{{n.created}}</em></span></button></li>
+      }
+    </ul>
+    <a [routerLink]="all" (click)="open.set(false)" class="all">See all notifications</a>
+  </div>
+}

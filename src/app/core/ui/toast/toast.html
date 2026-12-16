@@ -1,0 +1,5 @@
+<div class="stack" role="status" aria-live="polite">
+    @for (t of toast.items(); track t.id) {
+      <div class="t {{t.kind}}"><ec-icon [name]="t.kind === 'success' ? 'check' : t.kind === 'error' ? 'alert' : 'sparkles'" [size]="18"/><span>{{t.text}}</span>
+        <button (click)="toast.dismiss(t.id)" aria-label="Dismiss"><ec-icon name="close" [size]="14"/></button></div>
+    }</div>

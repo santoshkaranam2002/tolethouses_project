@@ -1,0 +1,17 @@
+<header class="bar">
+  <div class="wrap in">
+    <a routerLink="/agent" class="brand"><ec-logo [size]="28"/><span class="chip ink">Agent</span></a>
+    <nav aria-label="Agent sections">
+      @for (t of tabs; track t.path) {
+        <a [routerLink]="t.path ? ['/agent', t.path] : ['/agent']" routerLinkActive="on" [routerLinkActiveOptions]="{exact: !t.path}"><ec-icon [name]="t.icon" [size]="18"/><span>{{t.label}}</span></a>
+      }
+    </nav>
+    <div class="r">
+      <a routerLink="/" class="btn ghost sm site"><ec-icon name="globe" [size]="16"/> View site</a>
+      <ec-bell/>
+      <button class="icon-btn" (click)="auth.logout()" aria-label="Log out" title="Log out"><ec-icon name="logout" [size]="20"/></button>
+    </div>
+  </div>
+</header>
+<main class="wrap page"><router-outlet /></main>
+<ec-confirm />

@@ -1,0 +1,88 @@
+  <!-- HERO: one big photo, one headline, one search -->
+  <section class="wrap hero">
+    <div class="stage">
+      @for (h of heroList(); track h.id) {
+        <ec-img class="slide" [class.on]="$index === slide()" [src]="h.images[0]" [seed]="h.id" [label]="h.categoryLabel" [alt]="h.title" [eager]="$index === 0"/>
+      } @empty { <div class="slide on plain"></div> }
+      <div class="veil"></div>
+      <div class="hc">
+        <span class="tag"><ec-icon name="pin" [size]="15"/> Visakhapatnam</span>
+        <h1>Find a home you’ll love<br>coming back to.</h1>
+        <p>Houses, flats and serviced apartments for rent — real photos, honest rent, and a real person to talk to.</p>
+      </div>
+      @if (cur(); as h) {
+        <a class="now" [routerLink]="['/homes', h.id]"><span><small>{{h.categoryLabel}}</small><b>{{money(h.price)}}<i>{{unit(h)}}</i></b></span><span class="go"><ec-icon name="arrowUR" [size]="18"/></span></a>
+      }
+      @if (heroList().length > 1) {
+        <div class="dots">@for (h of heroList(); track h.id) { <button (click)="go($index)" [class.on]="$index === slide()" [attr.aria-label]="'Show home ' + ($index + 1)"></button> }</div>
+      }
+    </div>
+    <div class="sbar"><ec-search-bar /></div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head" appReveal><h2>Browse by type</h2><a routerLink="/homes" class="more">View all homes <ec-icon name="arrowR" [size]="17"/></a></div>
+      <div class="cats">
+        @for (c of cats(); track c.key; let i = $index) {
+          <a class="cat" [routerLink]="['/homes']" [queryParams]="{category: c.key}" appReveal [revealDelay]="i * 60">
+            <div class="cimg">
+              @if (catImg()[c.key]; as img) {
+                <ec-img [src]="img" [seed]="c.key" [label]="c.short" [alt]="c.label"/>
+                <span class="ibadge"><ec-icon [name]="icons[c.key]" [size]="20"/></span>
+              } @else {
+                <div class="iart t{{i % 5}}"><span class="ic"><ec-icon [name]="icons[c.key]" [size]="44" [stroke]="1.6"/></span></div>
+              }
+            </div>
+            <div class="cinfo"><h3>{{c.label}}</h3><span>{{c.count}} {{c.count === 1 ? 'home' : 'homes'}}</span></div>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="head" appReveal><h2>Featured homes</h2><a routerLink="/homes" class="more">See all <ec-icon name="arrowR" [size]="17"/></a></div>
+      @if (loading()) { <div class="grid">@for (i of [1,2,3]; track i) { <ec-card-skeleton /> }</div> }
+      @else if (error()) { <div class="state"><ec-icon name="alert" [size]="30"/><h3>We couldn’t load homes right now</h3><p>{{error()}}</p><button class="btn" (click)="load()">Try again</button></div> }
+      @else if (!featured().length) { <div class="state"><ec-icon name="home" [size]="30"/><h3>New homes are being added</h3><p>Check back shortly.</p></div> }
+      @else { <div class="grid">@for (p of featured(); track p.id; let i = $index) { <div appReveal [revealDelay]="(i % 3) * 70"><ec-card [p]="p"/></div> }</div> }
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="sec">
+    <div class="wrap">
+      <div class="why">
+        @for (f of why; track f.t; let i = $index) {
+          <div class="w" appReveal [revealDelay]="i * 90"><span class="wi"><ec-icon [name]="f.i" [size]="24"/></span><h3>{{f.t}}</h3><p>{{f.d}}</p></div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- LOCALITIES -->
+  @if (localities().length) {
+    <section class="sec">
+      <div class="wrap">
+        <div class="head" appReveal><h2>Popular in {{cityName()}}</h2></div>
+        <div class="locs">
+          @for (l of localities(); track l.area) {
+            <a class="loc" [routerLink]="['/homes']" [queryParams]="{city: l.city, area: l.area}" appReveal><ec-icon name="pin" [size]="16"/> {{l.area}}</a>
+          }
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- CTA -->
+  <section class="wrap cta-wrap">
+    <div class="cta" appReveal>
+      <div><h2>Ready to find your place?</h2><p>Save the homes you like, then send an enquiry — the agent replies to you directly.</p></div>
+      <div class="cb"><a routerLink="/homes" class="btn gold">Browse homes</a><button type="button" class="btn light" (click)="nearby()"><ec-icon name="locate" [size]="18"/> Homes near me</button></div>
+    </div>
+  </section>
+  

@@ -1,0 +1,5 @@
+@use '../../shared/staff-shared';
+.pc{display:flex;gap:14px;align-items:center;min-width:260px}.pc b{display:block}.pc small{color:var(--ink-3);display:block}.tt:hover b{color:var(--ember)}
+.why{color:#a22a18!important;display:flex!important;gap:4px;align-items:center;margin-top:3px;max-width:340px}
+.empty h3{font-size:24px;color:var(--ink)}
+@media(max-width:760px){.pc{min-width:0}}

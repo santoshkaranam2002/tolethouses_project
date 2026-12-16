@@ -1,10 +1,9 @@
 declare global { interface Window { EC_CONFIG?: { apiUrl?: string } } }
 
-const LIVE_API = 'https://cu2ikj4kvl.execute-api.ap-northeast-1.amazonaws.com/api';
-
-/** Where the API lives. Priority: public/config.js (runtime) → live API. */
+/** Where the API lives. Priority: public/config.js (runtime) → localhost dev default → same-origin /api. */
 export function apiBase(): string {
   const configured = window.EC_CONFIG?.apiUrl?.trim();
   if (configured) return configured.replace(/\/+$/, '');
-  return LIVE_API;
+  const host = location.hostname;
+  return host === 'localhost' || host === '127.0.0.1' ? 'http://127.0.0.1:8000/api' : '/api';
 }

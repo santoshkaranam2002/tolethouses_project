@@ -1,0 +1,4 @@
+@use '../staff-shared';
+tr.click{cursor:pointer}tr.click:hover td{background:rgba(226,85,45,.04)}
+.pills small.hot{background:var(--ember);color:#fff}
+.acts{text-align:right}

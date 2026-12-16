@@ -2,24 +2,21 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from './services/auth.service';
 
-export const authGuard: CanActivateFn = (_r, state) => {
-  const auth = inject(AuthService);
-  return auth.loggedIn() ? true : inject(Router).createUrlTree(['/login'], { queryParams: { next: state.url } });
-};
-
+/** Admin console: only a signed-in admin gets in. */
 export const adminGuard: CanActivateFn = () => {
   const auth = inject(AuthService), router = inject(Router);
   if (!auth.loggedIn()) return router.createUrlTree(['/login'], { queryParams: { role: 'admin' } });
-  return auth.isAdmin() ? true : router.createUrlTree(['/']);
+  return auth.isAdmin() ? true : router.createUrlTree([auth.homeUrl()]);
 };
 
-/** Admins live in the console; keep them out of the customer-only pages. */
-export const customerGuard: CanActivateFn = () => {
+/** Agent area: only a signed-in agent gets in (an admin is sent back to the admin console). */
+export const agentGuard: CanActivateFn = () => {
   const auth = inject(AuthService), router = inject(Router);
-  if (!auth.loggedIn()) return router.createUrlTree(['/login']);
-  return auth.isAdmin() ? router.createUrlTree(['/admin']) : true;
+  if (!auth.loggedIn()) return router.createUrlTree(['/login'], { queryParams: { role: 'agent' } });
+  return auth.isAgent() ? true : router.createUrlTree([auth.homeUrl()]);
 };
 
+/** Admin sign-up page is for visitors who are not signed in yet (the login page is always open). */
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   return auth.loggedIn() ? inject(Router).parseUrl(auth.homeUrl()) : true;

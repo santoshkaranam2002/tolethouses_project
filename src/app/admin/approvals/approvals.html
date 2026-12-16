@@ -1,0 +1,23 @@
+<div class="ph"><div><h1>Approvals</h1><p>{{items() ? items()!.length : '…'}} propert{{items()?.length === 1 ? 'y' : 'ies'}} waiting for your review. Approved homes that are available go live on the website straight away.</p></div></div>
+
+@if (error()) { <div class="errbar"><ec-icon name="alert" [size]="18"/> {{error()}} <button (click)="load()">Retry</button></div> }
+@if (!items() && !error()) { <div class="skrows">@for (i of [1,2,3]; track i) { <div class="skel"></div> }</div> }
+@else if (items() && !items()!.length) { <section class="panel"><div class="empty"><ec-icon name="check" [size]="34"/><h3>All caught up</h3><p>No properties are waiting for approval.</p></div></section> }
+@else if (items()) {
+  <div class="list">
+    @for (p of items()!; track p.id) {
+      <article class="card">
+        <span class="thumb"><ec-img [src]="p.images[0]" [seed]="p.id" label="" [alt]="p.title"/></span>
+        <div class="info">
+          <span class="kind">{{kind(p)}}</span>
+          <h3>{{p.title}}</h3>
+          <p>{{p.categoryLabel}} · {{p.beds}} bed · {{p.baths}} bath · {{p.area}} sq ft · {{p.location ? p.location + ', ' : ''}}{{p.city}}</p>
+          <p class="meta"><b>{{money(p.price)}}</b>/month · by <b>{{p.agentName}}</b> · {{submitted(p)}} · {{p.images.length}} photo{{p.images.length === 1 ? '' : 's'}}</p>
+        </div>
+        <button class="btn ember" (click)="review.set(p)"><ec-icon name="eye" [size]="18"/> Review</button>
+      </article>
+    }
+  </div>
+}
+
+@if (review(); as p) { <ec-property-review [property]="p" (close)="review.set(null)" (done)="onDone()"/> }
