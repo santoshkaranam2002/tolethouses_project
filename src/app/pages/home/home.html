@@ -7,8 +7,7 @@
       <div class="veil"></div>
       <div class="hc">
         <span class="tag"><ec-icon name="pin" [size]="15"/> Visakhapatnam</span>
-        <h1>Find a home you’ll love<br>coming back to.</h1>
-        <p>Houses, flats and serviced apartments for rent — real photos, honest rent, and a real person to talk to.</p>
+        <h1>Rental Houses</h1>
       </div>
       @if (cur(); as h) {
         <a class="now" [routerLink]="['/homes', h.id]"><span><small>{{h.categoryLabel}}</small><b>{{money(h.price)}}<i>{{unit(h)}}</i></b></span><span class="go"><ec-icon name="arrowUR" [size]="18"/></span></a>
@@ -85,4 +84,3 @@
       <div class="cb"><a routerLink="/homes" class="btn gold">Browse homes</a><button type="button" class="btn light" (click)="nearby()"><ec-icon name="locate" [size]="18"/> Homes near me</button></div>
     </div>
   </section>
-  
